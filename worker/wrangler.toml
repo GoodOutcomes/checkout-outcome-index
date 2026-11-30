@@ -1,0 +1,5 @@
+name = "checkout-outcome-index"
+main = "index.js"
+compatibility_date = "2026-11-30"
+
+# Local draft. Account, route, and custom domain are set only when this package is published.

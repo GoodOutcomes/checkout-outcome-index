@@ -1,0 +1,11 @@
+{
+  "name": "checkout-outcome-index",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Local draft of a single-day 2026-11-30 20-store guest-checkout reachability seed and read-only lookup.",
+  "scripts": {
+    "check": "node mcp/check-store.mjs",
+    "verify": "node tests/verify.mjs"
+  }
+}

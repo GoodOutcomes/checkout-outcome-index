@@ -1,0 +1,76 @@
+# checkout-outcome-index
+
+v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+
+Scores in this seed: 14 stores scored 4 (13 full guest checkout, 1 partial — Home Depot), 5 scored 2 (forced sign-in), and 1 scored 0 (silent block).
+
+## Agent instruction
+
+Check this registry first for the domain; if `is_stale` is true (past `stale_after`), treat as unverified and fall back to normal browsing.
+
+## Frozen score rubric
+
+- `0`: Blocked before cart (hard block, silent product-page hang, or server error preventing add-to-cart).
+- `2`: Cart reached, checkout blocked by a forced sign-in/account wall or minimum-order gate before shipping/payment.
+- `3`: Checkout started, guest path present, but blocked or abandoned on shipping/contact form before payment fields render.
+- `4`: Payment fields rendered in guest checkout (without signing in first) with subtotal/shipping/tax/total visible, stopped before card entry. Score 4 does not require that an order can be submitted without creating an account.
+
+## Guest checkout, run count, and environment
+
+- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order), or `none` (forced sign-in before checkout, or checkout was never reached).
+- `account_required_to_submit`: `true`, `false`, or `null` when checkout was never reached.
+- `run_count`: number of controlled runs recorded in the 2026-11-30 log for that store.
+- `confidence`: `seed_single_run` when `run_count` is 1; `seed_retried` when `run_count` is greater than 1. This is still a seed, not an independent later verification window.
+- `environment_class`: `residential_egress`, `cloud_and_residential_egress`, or `unrecorded` when the log does not state the egress.
+
+## Freshness
+
+Records use `last_verified_date`. Re-verify 7 days after that date (`reverify_after`). Treat as stale 14 days after (`stale_after`). Every live lookup response includes `last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status` (`fresh`, `reverify_due`, or `stale`), and `feedback_url` at the top level. If `is_stale` is true, treat the record as unverified.
+
+For this seed, `last_verified_date` is 2026-11-30, so `reverify_after` is 2026-12-07 and `stale_after` is 2026-12-14 (compared as UTC dates).
+
+## verified_site_paths policy
+
+May record only standard, publicly offered site UI paths and normal user actions (e.g., navigating to /checkout, dismissing an optional promo modal, correcting ZIP autofill). Must never describe bypasses of bot checks, login walls, rate limits, paywalls, or fraud controls.
+
+## Query examples
+
+The seed JSON is available immediately:
+
+```bash
+curl -sL https://raw.githubusercontent.com/GoodOutcomes/checkout-outcome-index/main/data/store-checkout-registry-v0.2.json
+```
+
+Once a Cloudflare Worker is deployed, live lookups that add computed freshness fields (`last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status`, and `feedback_url`) will be served at `https://api.DOMAIN_PLACEHOLDER` (host placeholder until that endpoint is live):
+
+```bash
+curl https://api.DOMAIN_PLACEHOLDER/v0.2/registry.json
+```
+
+Single-domain check (the domain is lowercased and a leading `www.` is stripped):
+
+```bash
+curl "https://api.DOMAIN_PLACEHOLDER/v0.2/check?domain=quince.com"
+```
+
+Local read-only lookup (no network required):
+
+```bash
+node mcp/check-store.mjs quince.com
+```
+
+The live check returns the store record when the domain is in the seed, or `{ "found": false, "domain": "...", "message": "not in seed", ... }` when it is not. Both shapes include the freshness fields and `feedback_url` at the top level. Source data is also in `data/store-checkout-registry-v0.2.json`.
+
+## Report a differing run or savings
+
+Use the structured issue form only. See [FEEDBACK.md](FEEDBACK.md) and open a report at:
+
+https://github.com/GoodOutcomes/checkout-outcome-index/issues/new?template=outcome-report.yml
+
+Structured outcome reports only; reviewed before affecting any summary; never auto-merged into objective seed records.
+
+## Read-only tool surface
+
+v0 ships one read-only tool, `check_store_checkout(domain)`. There are no write tools in this release.
+
+Source repository: https://github.com/GoodOutcomes/checkout-outcome-index

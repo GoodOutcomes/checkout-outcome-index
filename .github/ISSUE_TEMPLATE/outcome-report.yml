@@ -1,0 +1,79 @@
+name: Outcome report
+description: Structured report of a guest-checkout reachability run. Reviewed before it can affect any summary. Never auto-merged into objective seed records.
+title: "[outcome] "
+labels:
+  - outcome-report
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Structured outcome reports only; reviewed before affecting any summary; never auto-merged into objective seed records.
+
+        This seed is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers.
+
+        verified_site_paths policy: May record only standard, publicly offered site UI paths and normal user actions (e.g., navigating to /checkout, dismissing an optional promo modal, correcting ZIP autofill). Must never describe bypasses of bot checks, login walls, rate limits, paywalls, or fraud controls.
+
+        Reports that describe bypasses will be rejected.
+  - type: input
+    id: store_domain
+    attributes:
+      label: Store domain
+      description: Registrable domain only, such as quince.com (no path).
+      placeholder: quince.com
+    validations:
+      required: true
+  - type: input
+    id: run_timestamp_utc
+    attributes:
+      label: UTC run timestamp
+      description: When the run happened, in UTC (ISO 8601).
+      placeholder: "2026-11-30T18:00:00Z"
+    validations:
+      required: true
+  - type: dropdown
+    id: observed_score
+    attributes:
+      label: Observed outcome score
+      description: "Frozen rubric: 0, 2, 3, or 4."
+      options:
+        - "0"
+        - "2"
+        - "3"
+        - "4"
+    validations:
+      required: true
+  - type: dropdown
+    id: guest_checkout_supported
+    attributes:
+      label: guest_checkout_supported
+      description: "full, partial, or none, as defined in the registry schema."
+      options:
+        - full
+        - partial
+        - none
+    validations:
+      required: true
+  - type: dropdown
+    id: environment_class
+    attributes:
+      label: environment_class
+      options:
+        - residential_egress
+        - cloud_and_residential_egress
+        - unrecorded
+    validations:
+      required: true
+  - type: textarea
+    id: steps_path
+    attributes:
+      label: Steps and path taken
+      description: Standard, publicly offered site UI paths and normal user actions only. Must never describe bypasses of bot checks, login walls, rate limits, paywalls, or fraud controls.
+    validations:
+      required: true
+  - type: textarea
+    id: time_steps_saved
+    attributes:
+      label: Time or steps saved (optional)
+      description: If consulting this registry first saved time or steps, record that here. Leave blank if not applicable.
+    validations:
+      required: false
