@@ -8,3 +8,7 @@ workers_dev = true
 [[rules]]
 type = "Text"
 globs = ["**/*.txt"]
+
+[[kv_namespaces]]
+binding = "USAGE_COUNTS"
+id = "cff7340e36e3410b8495e45c364ebabb"

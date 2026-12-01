@@ -145,6 +145,78 @@ assert(llmsBody.includes("/v0.2/registry.json"), "worker llms.txt has registry e
 const fn = check_store_checkout("quince.com", { registry, nowDate: "2026-11-30" });
 eq(fn.store.score, 4, "exported check_store_checkout quince score 4");
 
+function createMockKv() {
+  const store = new Map();
+  return {
+    store,
+    async get(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    async put(key, value) {
+      store.set(key, String(value));
+    },
+    async list() {
+      return { keys: [...store.keys()].map((name) => ({ name })), list_complete: true };
+    },
+  };
+}
+
+function createMockCtx() {
+  const pending = [];
+  return {
+    pending,
+    waitUntil(p) {
+      pending.push(p);
+    },
+    async flush() {
+      await Promise.all(pending.splice(0));
+    },
+  };
+}
+
+const kv = createMockKv();
+const ctx = createMockCtx();
+const env = { USAGE_COUNTS: kv };
+const countReq = new Request(
+  "https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/check?domain=quince.com",
+  { headers: { "user-agent": "curl/8.5.0" } }
+);
+const wCount = await handleRequest(countReq, { registry, nowDate: "2026-11-30", llmsText, env, ctx });
+eq(wCount.status, 200, "kv counter check status 200");
+await ctx.flush();
+eq(kv.store.get("total"), "1", "check increments total");
+eq(kv.store.get("day:2026-11-30"), "1", "check increments day:2026-11-30");
+eq(kv.store.get("domain:quince.com"), "1", "check increments domain:quince.com");
+eq(kv.store.get("ua:curl"), "1", "check increments ua:curl");
+
+const wStats = await handleRequest(
+  new Request("https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/stats", {
+    headers: { "user-agent": "curl/8.5.0" },
+  }),
+  { registry, nowDate: "2026-11-30", llmsText, env, ctx }
+);
+await ctx.flush();
+eq(wStats.status, 200, "stats status 200");
+const statsBody = JSON.parse(await wStats.text());
+eq(statsBody.total_requests, 1, "stats total_requests is 1");
+eq(statsBody.by_day["2026-11-30"], 1, "stats by_day has 2026-11-30");
+eq(statsBody.by_domain["quince.com"], 1, "stats by_domain has quince.com");
+eq(statsBody.by_ua_class.curl, 1, "stats by_ua_class has curl");
+assert(
+  String(statsBody.note).includes("no IPs, raw User-Agents, or personal data"),
+  "stats includes privacy note"
+);
+eq(kv.store.get("total"), "1", "stats does not increment total");
+eq(kv.store.size, 4, "stats does not add KV keys");
+
+const unbound = await handleRequest(
+  new Request("https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/stats"),
+  { registry, nowDate: "2026-11-30", llmsText }
+);
+const unboundBody = JSON.parse(await unbound.text());
+eq(unboundBody.total_requests, 0, "stats without USAGE_COUNTS falls back to 0");
+assert(unboundBody.by_domain && Object.keys(unboundBody.by_domain).length === 0, "unbound stats by_domain empty");
+
 if (failed) {
   console.error("\n" + failed + " check(s) failed");
   process.exit(1);

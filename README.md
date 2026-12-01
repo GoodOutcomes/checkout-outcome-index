@@ -61,6 +61,14 @@ node mcp/check-store.mjs quince.com
 
 The live check returns the store record when the domain is in the seed, or `{ "found": false, "domain": "...", "message": "not in seed", ... }` when it is not. Both shapes include the freshness fields and `feedback_url` at the top level. Source data is also in `data/store-checkout-registry-v0.2.json`.
 
+## Usage counts
+
+`GET /v0.2/stats` returns privacy-safe aggregate fetch counts only (`total_requests`, plus totals by UTC day, requested domain, and a coarse user-agent class such as `curl`, `python`, `node`, `bot_agent`, `browser`, or `other`). No IP addresses, raw User-Agents, or personal data are stored.
+
+```bash
+curl https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/stats
+```
+
 ## Report a differing run or savings
 
 Use the structured issue form only. See [FEEDBACK.md](FEEDBACK.md) and open a report at:

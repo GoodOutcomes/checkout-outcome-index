@@ -6,7 +6,7 @@ import { handleRequest } from "./index.js";
 import llmsText from "./llms.txt";
 
 export default {
-  async fetch(request) {
-    return handleRequest(request, { llmsText });
+  async fetch(request, env, ctx) {
+    return handleRequest(request, { llmsText, env, ctx });
   },
 };
