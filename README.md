@@ -1,8 +1,8 @@
 # checkout-outcome-index
 
-v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
 
-Scores in this seed: 14 stores scored 4 (13 full guest checkout, 1 partial — Home Depot), 5 scored 2 (forced sign-in), and 1 scored 0 (silent block).
+Scores in this seed: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 6 scored 2 (forced sign-in), and 4 scored 0 (blocked or failed before a completed checkout).
 
 ## Agent instruction
 
@@ -17,7 +17,7 @@ Check this registry first for the domain; if `is_stale` is true (past `stale_aft
 
 ## Guest checkout, run count, and environment
 
-- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order), or `none` (forced sign-in before checkout, or checkout was never reached).
+- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order; also used in this seed when a guest option was offered and then returned the shopper to sign-in before payment), or `none` (forced sign-in before checkout, or checkout was never reached).
 - `account_required_to_submit`: `true`, `false`, or `null` when checkout was never reached.
 - `run_count`: number of controlled runs recorded in the 2026-11-30 log for that store.
 - `confidence`: `seed_single_run` when `run_count` is 1; `seed_retried` when `run_count` is greater than 1. This is still a seed, not an independent later verification window.
@@ -50,7 +50,7 @@ curl https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/registry.json
 Single-domain check (the domain is lowercased and a leading `www.` is stripped):
 
 ```bash
-curl "https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/check?domain=quince.com"
+curl "https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/check?domain=walgreens.com"
 ```
 
 Local read-only lookup (no network required):
@@ -61,9 +61,42 @@ node mcp/check-store.mjs quince.com
 
 The live check returns the store record when the domain is in the seed, or `{ "found": false, "domain": "...", "message": "not in seed", ... }` when it is not. Both shapes include the freshness fields and `feedback_url` at the top level. Source data is also in `data/store-checkout-registry-v0.2.json`.
 
+## Read-only MCP endpoint
+
+`POST /mcp` is a JSON-RPC 2.0, read-only MCP server (`protocolVersion` 2024-11-05) with two tools:
+
+- `check_checkout` (`{ "domain": "walgreens.com" }`) — returns the store record plus freshness fields
+- `list_stores` (`{ "min_score": 4 }` optional) — returns tracked domains, scores, and `guest_checkout_supported`
+
+```bash
+curl -s -X POST https://checkout-outcome-index.goodoutcomes.workers.dev/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+```bash
+curl -s -X POST https://checkout-outcome-index.goodoutcomes.workers.dev/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_checkout","arguments":{"domain":"walgreens.com"}}}'
+```
+
+Example MCP client config (URL/HTTP transport):
+
+```json
+{
+  "mcpServers": {
+    "checkout-outcome-index": {
+      "url": "https://checkout-outcome-index.goodoutcomes.workers.dev/mcp"
+    }
+  }
+}
+```
+
+There are no write tools in this release.
+
 ## Usage counts
 
-`GET /v0.2/stats` returns privacy-safe aggregate fetch counts only (`total_requests`, plus totals by UTC day, requested domain, and a coarse user-agent class such as `curl`, `python`, `node`, `bot_agent`, `browser`, or `other`). No IP addresses, raw User-Agents, or personal data are stored.
+`GET /v0.2/stats` returns privacy-safe aggregate fetch counts only (`total_requests`, plus totals by UTC day, requested domain, and a coarse user-agent class such as `curl`, `python`, `node`, `mcp`, `bot_agent`, `browser`, or `other`). No IP addresses, raw User-Agents, or personal data are stored.
 
 ```bash
 curl https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/stats
@@ -79,6 +112,6 @@ Structured outcome reports only; reviewed before affecting any summary; never au
 
 ## Read-only tool surface
 
-v0 ships one read-only tool, `check_store_checkout(domain)`. There are no write tools in this release.
+v0 ships a local read-only CLI tool, `check_store_checkout(domain)`, and the live `POST /mcp` tools `check_checkout` and `list_stores`. There are no write tools in this release.
 
 Source repository: https://github.com/GoodOutcomes/checkout-outcome-index

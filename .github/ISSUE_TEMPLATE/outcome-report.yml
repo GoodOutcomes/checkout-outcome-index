@@ -9,7 +9,7 @@ body:
       value: |
         Structured outcome reports only; reviewed before affecting any summary; never auto-merged into objective seed records.
 
-        This seed is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers.
+        This seed is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers.
 
         verified_site_paths policy: May record only standard, publicly offered site UI paths and normal user actions (e.g., navigating to /checkout, dismissing an optional promo modal, correcting ZIP autofill). Must never describe bypasses of bot checks, login walls, rate limits, paywalls, or fraud controls.
 

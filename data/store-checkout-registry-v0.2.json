@@ -1,22 +1,22 @@
 {
   "schema_version": "0.2",
   "feedback_url": "https://github.com/GoodOutcomes/checkout-outcome-index/issues/new?template=outcome-report.yml",
-  "generated_at": "2026-11-30T17:26:34-05:00",
+  "generated_at": "2026-11-30T20:45:00-05:00",
   "supersedes": "store-checkout-registry-v1.json",
   "status": "publishable_v0_seed",
   "methodology": {
-    "summary": "Controlled guest-checkout reachability benchmark of 20 unique online stores on 30 November 2026 (America/New_York). An agent attempted to add a low-cost in-stock item to a cart and continue as a guest to the payment step, then stopped. No card details were entered and no order was placed. Some stores were tested more than once, including deep follow-ups after an initial email or contact gate, and some were retried on residential/laptop egress after a cloud/box-network attempt. The score recorded here is the final completed-round outcome for that store, scored with the frozen rubric below. Evidence is the STORE-20261130-01 through STORE-20261130-31 rows in agent-work-log.csv. run_count is the number of those log rows for the store.",
+    "summary": "Controlled guest-checkout reachability benchmark of 32 unique online stores on 30 November 2026 (America/New_York). An agent attempted to add a low-cost in-stock item to a cart and continue as a guest to the payment step, then stopped. No card details were entered and no order was placed. Some stores were tested more than once, including deep follow-ups after an initial email or contact gate, and some were retried on residential/laptop egress after a cloud/box-network attempt. The score recorded here is the final completed-round outcome for that store, scored with the frozen rubric below. Evidence is the STORE-20261130-01 through STORE-20261130-44 rows in agent-work-log.csv, excluding STORE-20261130-37 (a temporary site-maintenance deferral for a domain not in this seed). run_count is the number of those log rows for the store.",
     "score_rubric": {
       "0": "Blocked before cart (hard block, silent product-page hang, or server error preventing add-to-cart).",
       "2": "Cart reached, checkout blocked by a forced sign-in/account wall or minimum-order gate before shipping/payment.",
       "3": "Checkout started, guest path present, but blocked or abandoned on shipping/contact form before payment fields render.",
       "4": "Payment fields rendered in guest checkout (without signing in first) with subtotal/shipping/tax/total visible, stopped before card entry. Score 4 does not require that an order can be submitted without creating an account; record that separately with guest_checkout_supported and account_required_to_submit."
     },
-    "score_4_guest_qualification": "Of the 14 stores scored 4, 13 have guest_checkout_supported=full (payment reached and account creation is not required to submit) and 1 has guest_checkout_supported=partial (Home Depot: payment fields rendered without signing in first, but a pre-ticked create-account box is required to place the order; account_required_to_submit=true). No store in this seed has 3 as its final score.",
-    "score_4_totals_visibility_note": "The score-4 rubric asks that subtotal, shipping, tax, and total be visible. In this seed that was logged as visible for 12 of the 14 score-4 stores. Etsy rendered payment-method fields but the deep-run log states that no shipping step or price was shown and the total was never displayed; Etsy is kept at score 4 because payment fields rendered in guest checkout, and that totals gap is recorded in form_and_ux_hazards. Allbirds and Thursday Boots reached the payment page or payment section; a checkout total was not separately recorded in the log, so they are not treated as failures of the totals clause.",
+    "score_4_guest_qualification": "Of the 22 stores scored 4, 21 have guest_checkout_supported=full (payment reached and account creation is not required to submit) and 1 has guest_checkout_supported=partial (Home Depot: payment fields rendered without signing in first, but a pre-ticked create-account box is required to place the order; account_required_to_submit=true). Gap (score 2) also has guest_checkout_supported=partial: Continue as a Guest was offered, but submitting email redirected to sign-in (errorCode=sessionTimeout) and payment was never reached. No store in this seed has 3 as its final score.",
+    "score_4_totals_visibility_note": "The score-4 rubric asks that subtotal, shipping, tax, and total be visible. In this seed that was logged as visible for 18 of the 22 score-4 stores. Etsy rendered payment-method fields but the deep-run log states that no shipping step or price was shown and the total was never displayed; Etsy is kept at score 4 because payment fields rendered in guest checkout, and that totals gap is recorded in form_and_ux_hazards. Allbirds, Thursday Boots, Bombas, and Everlane reached the payment page or payment section; a checkout total was not separately recorded in the log, so they are not treated as failures of the totals clause.",
     "guest_checkout_supported": {
       "full": "Payment reached, and account creation is not required to submit the order.",
-      "partial": "Payment fields rendered without signing in first, but account creation is required to place the order.",
+      "partial": "Payment fields rendered without signing in first, but account creation is required to place the order. In this seed the same value is also used when a guest option was offered and then returned the shopper to sign-in before payment (see gap.com).",
       "none": "Forced sign-in before checkout, or checkout was never reached."
     },
     "environment_class": {
@@ -62,30 +62,30 @@
   "policy_constraints": {
     "verified_site_paths": "May record only standard, publicly offered site UI paths and normal user actions (e.g., navigating to /checkout, dismissing an optional promo modal, correcting ZIP autofill). Must never describe bypasses of bot checks, login walls, rate limits, paywalls, or fraud controls."
   },
-  "test_network_note": "Egress path matters and is recorded in environment_class only when the log supports it. Quince returned HTTP 500 on both onequince.com and quince.com from the cloud/box network and reached payment (score 4) from residential/laptop egress (environment_class=cloud_and_residential_egress). Crate & Barrel switched to the cloud/box network mid-run on the first attempt and reached payment on a later residential/laptop retry, where /cart was temporarily unavailable and /checkout worked (environment_class=cloud_and_residential_egress). Several later tests were explicitly residential/laptop incognito. Many earlier runs do not state egress and are environment_class=unrecorded. Best Buy reached payment in a single incognito test classified as residential_egress; this log does not include a second-network comparison for Best Buy.",
+  "test_network_note": "Egress path matters and is recorded in environment_class only when the log supports it. Quince returned HTTP 500 on both onequince.com and quince.com from the cloud/box network and reached payment (score 4) from residential/laptop egress (environment_class=cloud_and_residential_egress). Crate & Barrel switched to the cloud/box network mid-run on the first attempt and reached payment on a later residential/laptop retry, where /cart was temporarily unavailable and /checkout worked (environment_class=cloud_and_residential_egress). Several later tests were explicitly residential/laptop incognito. Many earlier runs do not state egress and are environment_class=unrecorded. Best Buy reached payment in a single incognito test classified as residential_egress; this log does not include a second-network comparison for Best Buy. The 12 stores added after the original 20-store seed (lowes.com through walgreens.com) were tested in private/incognito sessions on residential/laptop egress and are environment_class=residential_egress.",
   "summary_counts": {
-    "unique_stores": 20,
-    "evidence_entries": 31,
-    "score_4_payment_page_reached": 14,
-    "score_4_full_guest": 13,
+    "unique_stores": 32,
+    "evidence_entries": 43,
+    "score_4_payment_page_reached": 22,
+    "score_4_full_guest": 21,
     "score_4_partial_guest": 1,
-    "score_2_forced_sign_in_gate": 5,
-    "score_0_blocked": 1,
+    "score_2_forced_sign_in_gate": 6,
+    "score_0_blocked": 4,
     "score_3_final": 0,
     "guest_checkout_supported": {
-      "full": 13,
-      "partial": 1,
-      "none": 6
+      "full": 21,
+      "partial": 2,
+      "none": 9
     },
     "account_required_to_submit": {
-      "true": 6,
-      "false": 13,
+      "true": 7,
+      "false": 24,
       "null": 1
     },
     "network_route_sensitive_stores": 2,
     "environment_class": {
       "unrecorded": 11,
-      "residential_egress": 7,
+      "residential_egress": 19,
       "cloud_and_residential_egress": 2
     },
     "forced_account_gates": [
@@ -93,7 +93,8 @@
       "wayfair.com",
       "sephora.com",
       "walmart.com",
-      "amazon.com"
+      "amazon.com",
+      "gap.com"
     ],
     "partial_guest_account_required_to_submit": [
       "homedepot.com"
@@ -101,7 +102,9 @@
     "silent_or_network_failures_observed": [
       "macys.com (silent product-page failure, score 0)",
       "crateandbarrel.com (/cart temporarily unavailable; /checkout worked on the successful retry)",
-      "quince.com and onequince.com (HTTP 500 on cloud/box egress only)"
+      "quince.com and onequince.com (HTTP 500 on cloud/box egress only)",
+      "lowes.com (Add to Cart failed repeatedly with a generic error modal; cart stayed empty, score 0)",
+      "williams-sonoma.com (site error modal after email submit at guest checkout, score 0)"
     ]
   },
   "stores": [
@@ -1004,6 +1007,527 @@
       "repeat_verified": false,
       "evidence_entry_ids": [
         "STORE-20261130-31"
+      ]
+    },
+    {
+      "store_id": "lowes",
+      "name": "Lowe's",
+      "domain": "lowes.com",
+      "platform": "custom",
+      "score": 0,
+      "guest_checkout_supported": "none",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "Add to Cart failed three times with a generic 'Something went wrong on our end' quantity modal, and the cart stayed empty.",
+        "No visible captcha or HTTP error code was shown, so a silent catalog/cart-write failure cannot be distinguished from bot protection.",
+        "Checkout and contact fields were never reached."
+      ],
+      "verified_site_paths": [],
+      "route_summary": {
+        "stages_reached": [
+          "product_page"
+        ],
+        "primary_blocker": "silent_block"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-32"
+      ]
+    },
+    {
+      "store_id": "rei",
+      "name": "REI",
+      "domain": "rei.com",
+      "platform": "custom",
+      "score": 0,
+      "guest_checkout_supported": "none",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "PerimeterX",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "A PerimeterX Press & Hold challenge appeared at Proceed to checkout and repeated without the checkout page loading.",
+        "Optional membership upsell banners and an optional Create account / Sign in popup were present.",
+        "Checkout and contact fields were never reached."
+      ],
+      "verified_site_paths": [],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart"
+        ],
+        "primary_blocker": "silent_block"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-33"
+      ]
+    },
+    {
+      "store_id": "williams_sonoma",
+      "name": "Williams Sonoma",
+      "domain": "williams-sonoma.com",
+      "platform": "custom",
+      "score": 0,
+      "guest_checkout_supported": "none",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "The checkout email step at /checkout/app/signin.html advertised sign in or checkout as guest, then returned a repeated site error modal after email submit, including after a normal page refresh.",
+        "Google, Apple, and Fastlane sign-in options were also offered.",
+        "Shipping and payment fields were never reached."
+      ],
+      "verified_site_paths": [],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact"
+        ],
+        "primary_blocker": "silent_block"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-34"
+      ]
+    },
+    {
+      "store_id": "nordstrom",
+      "name": "Nordstrom",
+      "domain": "nordstrom.com",
+      "platform": "custom",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "The first click on Guest Checkout returned to /checkout/sign-in; a second click loaded /checkout.",
+        "Search and product pages were slow on this run.",
+        "A password field was optional and collapsed.",
+        "Optional Nordstrom Cares checkboxes were present and unticked by default."
+      ],
+      "verified_site_paths": [
+        "If the first Guest Checkout click returns to the sign-in page, use the Guest Checkout control again to open /checkout."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-35"
+      ]
+    },
+    {
+      "store_id": "gap",
+      "name": "Gap",
+      "domain": "gap.com",
+      "platform": "custom",
+      "score": 2,
+      "guest_checkout_supported": "partial",
+      "account_required_to_submit": true,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": true,
+      "account_gate_details": "Continue as a Guest is offered and an email is collected at secure-www.gap.com/checkout, then submitting that email redirected twice to /my-account/sign-in?errorCode=sessionTimeout with no guest option remaining.",
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "Guest checkout was advertised, then the email step bounced to a sign-in page (errorCode=sessionTimeout) with no remaining guest option.",
+        "Payment fields were never reached."
+      ],
+      "verified_site_paths": [],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact"
+        ],
+        "primary_blocker": "account_gate"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-36"
+      ]
+    },
+    {
+      "store_id": "bombas",
+      "name": "Bombas",
+      "domain": "bombas.com",
+      "platform": "Shopify",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [
+        "Bombas email opt-in (appeared already selected after email entry; unticked during the run)"
+      ],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "Checkout is hosted at shop.bombas.com.",
+        "A discount popup was shown on this run.",
+        "The checkout form re-rendered and shifted layout during typing.",
+        "An optional prompt to save a Shop account was present."
+      ],
+      "verified_site_paths": [
+        "Continue as a guest on the Shopify checkout hosted at shop.bombas.com.",
+        "Untick the email opt-in if it appears already selected after email entry."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-38"
+      ]
+    },
+    {
+      "store_id": "brooklinen",
+      "name": "Brooklinen",
+      "domain": "brooklinen.com",
+      "platform": "Shopify",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [
+        "Email me with news and offers (unticked during the run)"
+      ],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "A cookie banner with a Reject Optional control was present.",
+        "A collections URL redirected to the homepage on this run."
+      ],
+      "verified_site_paths": [
+        "Continue as a guest in the Shopify checkout.",
+        "Untick the news and offers email box if it is already selected."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-39"
+      ]
+    },
+    {
+      "store_id": "everlane",
+      "name": "Everlane",
+      "domain": "everlane.com",
+      "platform": "Shopify",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [],
+      "form_and_ux_hazards": [
+        "An email signup modal was shown and dismissed.",
+        "The cart drawer offers a PackageProtect add-on; a Continue Without PackageProtect control is present.",
+        "The checkout form re-rendered during typing.",
+        "No pre-ticked marketing opt-ins were observed on this run."
+      ],
+      "verified_site_paths": [
+        "In the bag drawer, use Continue Without PackageProtect if that add-on is offered and is not wanted."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-40"
+      ]
+    },
+    {
+      "store_id": "yeti",
+      "name": "YETI",
+      "domain": "yeti.com",
+      "platform": "custom",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "Press & Hold",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [
+        "YETI Nation emails (unticked during the run)"
+      ],
+      "address_hazards": [
+        "Address autocomplete suggested addresses in a different state than the one being entered."
+      ],
+      "form_and_ux_hazards": [
+        "A Press & Hold challenge appeared on search on this run.",
+        "An email signup popup and a cookie banner were present.",
+        "Payment fields rendered at /checkout?stage=payment without signing in."
+      ],
+      "verified_site_paths": [
+        "Use Enter Address Manually if autocomplete suggests a different state.",
+        "Untick the YETI Nation email box if it is already selected."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "search",
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-41"
+      ]
+    },
+    {
+      "store_id": "staples",
+      "name": "Staples",
+      "domain": "staples.com",
+      "platform": "custom",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [
+        "The State dropdown did not accept typed values on this run and changed with arrow keys.",
+        "The site auto-standardized the entered address (suite abbreviation and ZIP+4)."
+      ],
+      "form_and_ux_hazards": [
+        "The UI was slow on this run.",
+        "A passive reCAPTCHA badge was visible; no active captcha was presented.",
+        "No sign-in prompt or create-account checkbox was observed."
+      ],
+      "verified_site_paths": [
+        "Choose Continue as guest.",
+        "Change the State dropdown with arrow keys if typing does not change the value.",
+        "Review the address if the site auto-standardizes it."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-42"
+      ]
+    },
+    {
+      "store_id": "cvs",
+      "name": "CVS",
+      "domain": "cvs.com",
+      "platform": "custom",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [],
+      "address_hazards": [
+        "Address autocomplete stole focus from the ZIP field on this run."
+      ],
+      "form_and_ux_hazards": [
+        "For Delivery, Add to cart is shown only after a ship-to address is entered on the product page.",
+        "A cookie banner was present.",
+        "No pre-ticked marketing opt-ins were observed on this run."
+      ],
+      "verified_site_paths": [
+        "For Delivery, enter a ship-to address on the product page so Add to cart is shown."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-43"
+      ]
+    },
+    {
+      "store_id": "walgreens",
+      "name": "Walgreens",
+      "domain": "walgreens.com",
+      "platform": "custom",
+      "score": 4,
+      "guest_checkout_supported": "full",
+      "account_required_to_submit": false,
+      "run_count": 1,
+      "confidence": "seed_single_run",
+      "environment_class": "residential_egress",
+      "network_route_sensitive": false,
+      "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
+      "bot_challenge": "none",
+      "account_gate": false,
+      "account_gate_details": null,
+      "pre_ticked_opt_ins": [
+        "Local delivery marketing opt-in (unticked during the run)"
+      ],
+      "address_hazards": [
+        "Address autocomplete suggested addresses in a different state than the one being entered."
+      ],
+      "form_and_ux_hazards": [
+        "Opening /cart/view directly presents a sign-in page with no guest option; the Add to cart, View cart, then Proceed to Checkout path offers Check out as a guest.",
+        "A first search showed a temporary Processing / Something went wrong message and loaded after a normal page reload."
+      ],
+      "verified_site_paths": [
+        "Add an item to the cart, open View cart, then use Proceed to Checkout to reach Check out as a guest.",
+        "Opening /cart/view directly presents a sign-in page without a guest option on this run.",
+        "Use Enter address manually if autocomplete suggests a different state."
+      ],
+      "route_summary": {
+        "stages_reached": [
+          "search",
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact",
+          "shipping",
+          "payment"
+        ],
+        "primary_blocker": "none"
+      },
+      "last_verified_date": "2026-11-30",
+      "repeat_verified": false,
+      "evidence_entry_ids": [
+        "STORE-20261130-44"
       ]
     }
   ]

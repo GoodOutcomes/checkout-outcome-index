@@ -65,7 +65,7 @@ eq(dueLast.is_stale, false, "is_stale false on 2026-12-14");
 const wrapped = wrapRegistry(registry, "2026-11-30");
 eq(wrapped.is_stale, false, "registry wrap is_stale false");
 eq(wrapped.freshness_status, "fresh", "registry wrap freshness_status fresh");
-assert(Array.isArray(wrapped.stores) && wrapped.stores.length === 20, "registry wrap keeps 20 stores");
+assert(Array.isArray(wrapped.stores) && wrapped.stores.length === 32, "registry wrap keeps 32 stores");
 eq(wrapped.stores[0].store_id, registry.stores[0].store_id, "store data unaltered in wrap");
 
 const cli = spawnSync(process.execPath, [join(root, "mcp/check-store.mjs"), "quince.com", "--date", "2026-11-30"], {
@@ -129,7 +129,7 @@ eq(wStale.body.freshness_status, "stale", "worker freshness_status stale on 2026
 const wReg = await workerJson("/v0.2/registry.json", "2026-11-30");
 eq(wReg.body.freshness_status, "fresh", "worker registry freshness_status fresh");
 eq(wReg.body.is_stale, false, "worker registry is_stale false");
-eq(wReg.body.stores.length, 20, "worker registry 20 stores");
+eq(wReg.body.stores.length, 32, "worker registry 32 stores");
 assert(String(wReg.body.feedback_url).includes("outcome-report.yml"), "worker registry feedback_url");
 
 const wLlms = await handleRequest(new Request("https://checkout-outcome-index.goodoutcomes.workers.dev/llms.txt"), {
@@ -216,6 +216,131 @@ const unbound = await handleRequest(
 const unboundBody = JSON.parse(await unbound.text());
 eq(unboundBody.total_requests, 0, "stats without USAGE_COUNTS falls back to 0");
 assert(unboundBody.by_domain && Object.keys(unboundBody.by_domain).length === 0, "unbound stats by_domain empty");
+
+
+const wWal = await workerJson("/v0.2/check?domain=walgreens.com", "2026-11-30");
+eq(wWal.status, 200, "worker walgreens.com status 200");
+eq(wWal.body.found, true, "worker walgreens.com found");
+eq(wWal.body.store.score, 4, "worker walgreens.com score 4");
+eq(wWal.body.store.guest_checkout_supported, "full", "worker walgreens.com full guest");
+eq(wWal.body.store.account_required_to_submit, false, "worker walgreens.com account_required_to_submit false");
+
+const wLowes = await workerJson("/v0.2/check?domain=lowes.com", "2026-11-30");
+eq(wLowes.status, 200, "worker lowes.com status 200");
+eq(wLowes.body.found, true, "worker lowes.com found");
+eq(wLowes.body.store.score, 0, "worker lowes.com score 0");
+eq(wLowes.body.store.guest_checkout_supported, "none", "worker lowes.com guest_checkout_supported none");
+eq(wLowes.body.store.account_required_to_submit, false, "worker lowes.com account_required_to_submit false");
+
+async function workerMcp(body, extra = {}) {
+  const res = await handleRequest(
+    new Request("https://checkout-outcome-index.goodoutcomes.workers.dev/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", "user-agent": "test-client" },
+      body: JSON.stringify(body),
+    }),
+    { registry, nowDate: "2026-11-30", llmsText, ...extra }
+  );
+  return res;
+}
+
+const mcpInit = await workerMcp({ jsonrpc: "2.0", id: 1, method: "initialize" });
+eq(mcpInit.status, 200, "mcp initialize status 200");
+const mcpInitBody = JSON.parse(await mcpInit.text());
+eq(mcpInitBody.result.protocolVersion, "2024-11-05", "mcp initialize protocolVersion");
+eq(mcpInitBody.result.serverInfo.name, "checkout-outcome-index", "mcp initialize serverInfo.name");
+eq(mcpInitBody.result.serverInfo.version, "0.2.1", "mcp initialize serverInfo.version");
+assert(mcpInitBody.result.capabilities && mcpInitBody.result.capabilities.tools, "mcp initialize capabilities.tools");
+
+const mcpNotify = await workerMcp({ jsonrpc: "2.0", method: "notifications/initialized" });
+eq(mcpNotify.status, 204, "mcp notifications/initialized status 204");
+
+const mcpList = await workerMcp({ jsonrpc: "2.0", id: 2, method: "tools/list" });
+eq(mcpList.status, 200, "mcp tools/list status 200");
+const mcpListBody = JSON.parse(await mcpList.text());
+const toolNames = (mcpListBody.result.tools || []).map((t) => t.name).sort();
+assert(toolNames.includes("check_checkout"), "mcp tools/list includes check_checkout");
+assert(toolNames.includes("list_stores"), "mcp tools/list includes list_stores");
+eq(toolNames.length, 2, "mcp tools/list has 2 tools");
+
+const mcpCheck = await workerMcp({
+  jsonrpc: "2.0",
+  id: 3,
+  method: "tools/call",
+  params: { name: "check_checkout", arguments: { domain: "walgreens.com" } },
+});
+eq(mcpCheck.status, 200, "mcp check_checkout status 200");
+const mcpCheckBody = JSON.parse(await mcpCheck.text());
+const mcpCheckPayload = JSON.parse(mcpCheckBody.result.content[0].text);
+eq(mcpCheckPayload.found, true, "mcp check_checkout walgreens found");
+eq(mcpCheckPayload.store.score, 4, "mcp check_checkout walgreens score 4");
+eq(mcpCheckPayload.freshness_status, "fresh", "mcp check_checkout freshness_status fresh");
+assert("reverify_after" in mcpCheckPayload && "stale_after" in mcpCheckPayload, "mcp check_checkout has freshness fields");
+
+const mcpLowes = await workerMcp({
+  jsonrpc: "2.0",
+  id: 4,
+  method: "tools/call",
+  params: { name: "check_checkout", arguments: { domain: "lowes.com" } },
+});
+const mcpLowesPayload = JSON.parse(JSON.parse(await mcpLowes.text()).result.content[0].text);
+eq(mcpLowesPayload.store.score, 0, "mcp check_checkout lowes score 0");
+
+const mcpStores = await workerMcp({
+  jsonrpc: "2.0",
+  id: 5,
+  method: "tools/call",
+  params: { name: "list_stores", arguments: {} },
+});
+const mcpStoresPayload = JSON.parse(JSON.parse(await mcpStores.text()).result.content[0].text);
+eq(mcpStoresPayload.count, 32, "mcp list_stores count 32");
+eq(mcpStoresPayload.stores.length, 32, "mcp list_stores 32 rows");
+assert(mcpStoresPayload.stores.every((s) => "domain" in s && "score" in s && "guest_checkout_supported" in s), "mcp list_stores row shape");
+assert("freshness_status" in mcpStoresPayload, "mcp list_stores has freshness_status");
+
+const mcpMin = await workerMcp({
+  jsonrpc: "2.0",
+  id: 6,
+  method: "tools/call",
+  params: { name: "list_stores", arguments: { min_score: 4 } },
+});
+const mcpMinPayload = JSON.parse(JSON.parse(await mcpMin.text()).result.content[0].text);
+eq(mcpMinPayload.count, 22, "mcp list_stores min_score 4 count 22");
+assert(mcpMinPayload.stores.every((s) => s.score >= 4), "mcp list_stores min_score 4 filters");
+
+const mcpKv = createMockKv();
+const mcpCtx = createMockCtx();
+const mcpEnv = { USAGE_COUNTS: mcpKv };
+const mcpKvCheck = await workerMcp(
+  {
+    jsonrpc: "2.0",
+    id: 7,
+    method: "tools/call",
+    params: { name: "check_checkout", arguments: { domain: "walgreens.com" } },
+  },
+  { env: mcpEnv, ctx: mcpCtx }
+);
+eq(mcpKvCheck.status, 200, "mcp kv check_checkout status 200");
+await mcpCtx.flush();
+eq(mcpKv.store.get("total"), "1", "mcp check_checkout increments total");
+eq(mcpKv.store.get("day:2026-11-30"), "1", "mcp check_checkout increments day");
+eq(mcpKv.store.get("domain:walgreens.com"), "1", "mcp check_checkout increments domain:walgreens.com");
+eq(mcpKv.store.get("ua:mcp"), "1", "mcp check_checkout increments ua:mcp");
+
+const mcpKvList = await workerMcp(
+  {
+    jsonrpc: "2.0",
+    id: 8,
+    method: "tools/call",
+    params: { name: "list_stores", arguments: { min_score: 4 } },
+  },
+  { env: mcpEnv, ctx: mcpCtx }
+);
+eq(mcpKvList.status, 200, "mcp kv list_stores status 200");
+await mcpCtx.flush();
+eq(mcpKv.store.get("total"), "2", "mcp list_stores increments total");
+eq(mcpKv.store.get("domain:mcp_list"), "1", "mcp list_stores increments domain:mcp_list");
+eq(mcpKv.store.get("ua:mcp"), "2", "mcp list_stores increments ua:mcp");
 
 if (failed) {
   console.error("\n" + failed + " check(s) failed");

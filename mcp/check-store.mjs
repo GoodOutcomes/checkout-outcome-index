@@ -68,7 +68,7 @@ async function runStdio(opts) {
     {
       name: "check_store_checkout",
       description:
-        "Look up a store domain in the 2026-11-30 20-store guest-checkout reachability seed. Read-only. Returns the store record or found=false / not in seed, always with freshness fields.",
+        "Look up a store domain in the 2026-11-30 32-store guest-checkout reachability seed. Read-only. Returns the store record or found=false / not in seed, always with freshness fields.",
       inputSchema: {
         type: "object",
         properties: {
@@ -88,7 +88,7 @@ async function runStdio(opts) {
         result: {
           protocolVersion: "2024-11-05",
           capabilities: { tools: {} },
-          serverInfo: { name: "checkout-outcome-index", version: "0.2.0" },
+          serverInfo: { name: "checkout-outcome-index", version: "0.2.1" },
         },
       };
     }

@@ -2,7 +2,7 @@
 
 Structured outcome reports only; reviewed before affecting any summary; never auto-merged into objective seed records.
 
-This seed is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers. If a later run differs, or if using this registry saved time or steps, submit a structured report. Do not send free-text notes in place of the required fields. Free-text discussion is not mixed into the objective seed records.
+This seed is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers. If a later run differs, or if using this registry saved time or steps, submit a structured report. Do not send free-text notes in place of the required fields. Free-text discussion is not mixed into the objective seed records.
 
 ## How to submit
 

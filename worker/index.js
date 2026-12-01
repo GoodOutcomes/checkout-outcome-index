@@ -1,11 +1,12 @@
 /**
  * Zero-dependency Worker for the v0 checkout-outcome-index seed.
- * Serves /, /llms.txt, /v0.2/registry.json, /v0.2/check?domain=..., and /v0.2/stats.
+ * Serves /, /llms.txt, /v0.2/registry.json, /v0.2/check?domain=..., /v0.2/stats, and POST /mcp.
  */
 import registry from "../data/store-checkout-registry-v0.2.json" with { type: "json" };
 import {
   checkDomain,
   wrapRegistry,
+  freshnessFields,
   fetchCountEvent,
   logFetchCount,
   utcDateString,
@@ -26,8 +27,43 @@ const TEXT_HEADERS = {
   "x-content-type-options": "nosniff",
 };
 
+const CORS_ALLOW_HEADERS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, POST, OPTIONS",
+  "access-control-allow-headers": "Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id",
+};
+
 const STATS_NOTE =
   "Aggregate counts only; no IPs, raw User-Agents, or personal data stored.";
+
+const MCP_TOOLS = [
+  {
+    name: "check_checkout",
+    description:
+      "Look up a store domain in the 2026-11-30 32-store guest-checkout reachability seed. Read-only. Returns the store record plus freshness fields, or found=false / not in seed.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        domain: { type: "string", description: "Store domain, such as walgreens.com" },
+      },
+      required: ["domain"],
+    },
+  },
+  {
+    name: "list_stores",
+    description:
+      "List tracked store domains with score and guest_checkout_supported. Optional min_score filters to stores with score >= min_score. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        min_score: {
+          type: "number",
+          description: "Optional minimum score (inclusive), such as 4",
+        },
+      },
+    },
+  },
+];
 
 export async function handleRequest(request, opts = {}) {
   const reg = opts.registry || registry;
@@ -42,12 +78,15 @@ export async function handleRequest(request, opts = {}) {
   if (method === "OPTIONS") {
     return new Response(null, {
       status: 204,
-      headers: {
-        "access-control-allow-origin": "*",
-        "access-control-allow-methods": "GET, HEAD, OPTIONS",
-        "access-control-allow-headers": "Content-Type, Accept",
-      },
+      headers: CORS_ALLOW_HEADERS,
     });
+  }
+
+  if (path === "/mcp") {
+    if (method !== "POST") {
+      return jsonResponse({ error: "method not allowed" }, 405);
+    }
+    return handleMcp(request, { reg, nowDate, env, ctx });
   }
 
   if (method !== "GET" && method !== "HEAD") {
@@ -107,11 +146,98 @@ function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
 
+function jsonRpc(id, result, status = 200) {
+  return jsonResponse({ jsonrpc: "2.0", id: id ?? null, result }, status);
+}
+
+function jsonRpcError(id, code, message, status = 200) {
+  return jsonResponse({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status);
+}
+
+async function handleMcp(request, { reg, nowDate, env, ctx }) {
+  let msg;
+  try {
+    msg = await request.json();
+  } catch {
+    return jsonRpcError(null, -32700, "Parse error", 400);
+  }
+  if (msg === null || Array.isArray(msg) || Object.prototype.toString.call(msg) !== "[object Object]") {
+    return jsonRpcError(null, -32600, "Invalid Request", 400);
+  }
+
+  const method = msg.method;
+  const id = Object.prototype.hasOwnProperty.call(msg, "id") ? msg.id : undefined;
+  const isNotification = id === undefined;
+
+  if (method === "notifications/initialized" || method === "notifications/cancelled") {
+    if (isNotification) {
+      return new Response(null, { status: 204, headers: CORS_ALLOW_HEADERS });
+    }
+    return jsonRpc(id, { ok: true });
+  }
+
+  if (method === "initialize") {
+    return jsonRpc(id ?? null, {
+      protocolVersion: "2024-11-05",
+      capabilities: { tools: {} },
+      serverInfo: { name: "checkout-outcome-index", version: "0.2.1" },
+    });
+  }
+
+  if (method === "ping") {
+    return jsonRpc(id ?? null, {});
+  }
+
+  if (method === "tools/list") {
+    return jsonRpc(id ?? null, { tools: MCP_TOOLS });
+  }
+
+  if (method === "tools/call") {
+    const name = msg.params && msg.params.name;
+    const args = (msg.params && msg.params.arguments) || {};
+    if (name === "check_checkout") {
+      const result = checkDomain(reg, args.domain || "", nowDate);
+      scheduleIncrement(ctx, env, { domain: result.domain || "all", ua: "mcp", nowDate });
+      return jsonRpc(id ?? null, {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+      });
+    }
+    if (name === "list_stores") {
+      let stores = (reg.stores || []).map((s) => ({
+        domain: s.domain,
+        score: s.score,
+        guest_checkout_supported: s.guest_checkout_supported,
+      }));
+      if (args.min_score !== undefined && args.min_score !== null && args.min_score !== "") {
+        const min = Number(args.min_score);
+        if (Number.isFinite(min)) {
+          stores = stores.filter((s) => s.score >= min);
+        }
+      }
+      const result = {
+        stores,
+        count: stores.length,
+        ...freshnessFields(reg, null, nowDate),
+      };
+      scheduleIncrement(ctx, env, { domain: "mcp_list", ua: "mcp", nowDate });
+      return jsonRpc(id ?? null, {
+        content: [{ type: "text", text: JSON.stringify(result) }],
+      });
+    }
+    return jsonRpcError(id ?? null, -32601, "Unknown tool");
+  }
+
+  if (isNotification) {
+    return new Response(null, { status: 204, headers: CORS_ALLOW_HEADERS });
+  }
+  return jsonRpcError(id, -32601, "Method not found");
+}
+
 function indexText() {
   return [
     "checkout-outcome-index",
     "",
-    "Single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers.",
+    "Single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers.",
     "Not a complete catalog. Not an ongoing re-verification cadence.",
     "",
     "Agent instruction: Check this registry first for the domain; if is_stale is true (past stale_after), treat as unverified and fall back to normal browsing.",
@@ -120,6 +246,7 @@ function indexText() {
     "GET /v0.2/registry.json",
     "GET /v0.2/check?domain=<domain>",
     "GET /v0.2/stats",
+    "POST /mcp",
     "",
     "https://github.com/GoodOutcomes/checkout-outcome-index",
     "",
