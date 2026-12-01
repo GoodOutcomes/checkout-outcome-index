@@ -1,5 +1,7 @@
 # checkout-outcome-index
 
+[![GoodOutcomes/checkout-outcome-index MCP server](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index/badges/score.svg)](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index)
+
 v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
 
 Scores in this seed: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 6 scored 2 (forced sign-in), and 4 scored 0 (blocked or failed before a completed checkout).
