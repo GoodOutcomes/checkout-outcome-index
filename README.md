@@ -41,16 +41,16 @@ The seed JSON is available immediately:
 curl -sL https://raw.githubusercontent.com/GoodOutcomes/checkout-outcome-index/main/data/store-checkout-registry-v0.2.json
 ```
 
-Once a Cloudflare Worker is deployed, live lookups that add computed freshness fields (`last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status`, and `feedback_url`) will be served at `https://api.DOMAIN_PLACEHOLDER` (host placeholder until that endpoint is live):
+Live lookups that add computed freshness fields (`last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status`, and `feedback_url`) are at `https://checkout-outcome-index.goodoutcomes.workers.dev`:
 
 ```bash
-curl https://api.DOMAIN_PLACEHOLDER/v0.2/registry.json
+curl https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/registry.json
 ```
 
 Single-domain check (the domain is lowercased and a leading `www.` is stripped):
 
 ```bash
-curl "https://api.DOMAIN_PLACEHOLDER/v0.2/check?domain=quince.com"
+curl "https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/check?domain=quince.com"
 ```
 
 Local read-only lookup (no network required):

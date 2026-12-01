@@ -99,7 +99,7 @@ eq(staleJson.is_stale, true, "CLI is_stale true on 2026-12-15");
 eq(staleJson.freshness_status, "stale", "CLI freshness_status stale on 2026-12-15");
 
 async function workerJson(path, nowDate) {
-  const res = await handleRequest(new Request("https://api.DOMAIN_PLACEHOLDER" + path), {
+  const res = await handleRequest(new Request("https://checkout-outcome-index.goodoutcomes.workers.dev" + path), {
     registry,
     nowDate,
     llmsText,
@@ -132,7 +132,7 @@ eq(wReg.body.is_stale, false, "worker registry is_stale false");
 eq(wReg.body.stores.length, 20, "worker registry 20 stores");
 assert(String(wReg.body.feedback_url).includes("outcome-report.yml"), "worker registry feedback_url");
 
-const wLlms = await handleRequest(new Request("https://api.DOMAIN_PLACEHOLDER/llms.txt"), {
+const wLlms = await handleRequest(new Request("https://checkout-outcome-index.goodoutcomes.workers.dev/llms.txt"), {
   registry,
   nowDate: "2026-11-30",
   llmsText,

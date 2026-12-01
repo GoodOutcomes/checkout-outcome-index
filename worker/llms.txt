@@ -1,0 +1,48 @@
+# checkout-outcome-index
+
+> Check this registry first for the domain; if `is_stale` is true (past `stale_after`), treat as unverified and fall back to normal browsing.
+
+This is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 20 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+
+Scores in this seed: 14 score 4 (13 full guest, 1 partial — Home Depot); 5 score 2 (forced sign-in); 1 score 0 (silent block).
+
+## Endpoints
+
+Seed JSON (live now):
+
+- https://raw.githubusercontent.com/GoodOutcomes/checkout-outcome-index/main/data/store-checkout-registry-v0.2.json
+
+Live Worker lookups (these responses include computed freshness fields):
+
+- https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/registry.json
+- https://checkout-outcome-index.goodoutcomes.workers.dev/v0.2/check?domain=<domain>
+- https://checkout-outcome-index.goodoutcomes.workers.dev/llms.txt
+
+Domains are lowercased and a leading www. is stripped. Every lookup response includes last_verified_date, reverify_after, stale_after, is_stale, freshness_status (fresh, reverify_due, or stale), and feedback_url.
+
+## Frozen score rubric
+
+- 0: Blocked before cart (hard block, silent product-page hang, or server error preventing add-to-cart).
+- 2: Cart reached, checkout blocked by a forced sign-in/account wall or minimum-order gate before shipping/payment.
+- 3: Checkout started, guest path present, but blocked or abandoned on shipping/contact form before payment fields render.
+- 4: Payment fields rendered in guest checkout (without signing in first) with subtotal/shipping/tax/total visible, stopped before card entry. Score 4 does not require that an order can be submitted without creating an account.
+
+## Other fields
+
+guest_checkout_supported is full, partial, or none. run_count is the number of 2026-11-30 log rows for that store. confidence is seed_single_run or seed_retried. environment_class is residential_egress, cloud_and_residential_egress, or unrecorded.
+
+## Freshness
+
+Re-verify 7 days after last_verified_date. Treat as stale 14 days after last_verified_date. For this seed, last_verified_date is 2026-11-30, so reverify_after is 2026-12-07 and stale_after is 2026-12-14 (UTC dates). If is_stale is true (past stale_after), treat the record as unverified and fall back to normal browsing.
+
+## verified_site_paths policy
+
+May record only standard, publicly offered site UI paths and normal user actions (e.g., navigating to /checkout, dismissing an optional promo modal, correcting ZIP autofill). Must never describe bypasses of bot checks, login walls, rate limits, paywalls, or fraud controls.
+
+## Feedback
+
+https://github.com/GoodOutcomes/checkout-outcome-index/issues/new?template=outcome-report.yml
+
+Structured outcome reports only; reviewed before affecting any summary; never auto-merged into objective seed records.
+
+Source repository: https://github.com/GoodOutcomes/checkout-outcome-index

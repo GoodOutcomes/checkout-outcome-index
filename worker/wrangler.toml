@@ -1,5 +1,10 @@
 name = "checkout-outcome-index"
-main = "index.js"
+main = "serve.js"
 compatibility_date = "2026-11-30"
+account_id = "c3d29fc0e45a4aa96b343d6b37f521ef"
+workers_dev = true
 
-# Local draft. Account, route, and custom domain are set only when this package is published.
+# Bundle the root llms.txt (copied to ./llms.txt immediately before deploy).
+[[rules]]
+type = "Text"
+globs = ["**/*.txt"]

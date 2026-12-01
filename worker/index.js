@@ -104,17 +104,3 @@ function indexText() {
   ].join("\n");
 }
 
-export default {
-  async fetch(request) {
-    // llms.txt is loaded only when bundled or when the caller passes opts.llmsText.
-    // In a published Worker, wrangler can be pointed at the repo-root llms.txt, or
-    // the publish step can inject it. For this local draft, Node tests pass llmsText.
-    let llmsText = "";
-    try {
-      llmsText = (await import("../llms.txt", { with: { type: "text" } })).default;
-    } catch {
-      llmsText = "See llms.txt in the repository root.";
-    }
-    return handleRequest(request, { llmsText });
-  },
-};
