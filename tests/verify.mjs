@@ -249,7 +249,7 @@ eq(mcpInit.status, 200, "mcp initialize status 200");
 const mcpInitBody = JSON.parse(await mcpInit.text());
 eq(mcpInitBody.result.protocolVersion, "2024-11-05", "mcp initialize protocolVersion");
 eq(mcpInitBody.result.serverInfo.name, "checkout-outcome-index", "mcp initialize serverInfo.name");
-eq(mcpInitBody.result.serverInfo.version, "0.2.1", "mcp initialize serverInfo.version");
+eq(mcpInitBody.result.serverInfo.version, "0.3.0", "mcp initialize serverInfo.version");
 assert(mcpInitBody.result.capabilities && mcpInitBody.result.capabilities.tools, "mcp initialize capabilities.tools");
 
 const mcpNotify = await workerMcp({ jsonrpc: "2.0", method: "notifications/initialized" });
@@ -261,7 +261,9 @@ const mcpListBody = JSON.parse(await mcpList.text());
 const toolNames = (mcpListBody.result.tools || []).map((t) => t.name).sort();
 assert(toolNames.includes("check_checkout"), "mcp tools/list includes check_checkout");
 assert(toolNames.includes("list_stores"), "mcp tools/list includes list_stores");
-eq(toolNames.length, 2, "mcp tools/list has 2 tools");
+assert(toolNames.includes("check_data_broker"), "mcp tools/list includes check_data_broker");
+assert(toolNames.includes("list_data_brokers"), "mcp tools/list includes list_data_brokers");
+eq(toolNames.length, 4, "mcp tools/list has 4 tools");
 
 const mcpCheck = await workerMcp({
   jsonrpc: "2.0",

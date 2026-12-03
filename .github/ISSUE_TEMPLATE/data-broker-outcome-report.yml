@@ -1,0 +1,59 @@
+name: Data-broker outcome report
+description: Structured report of a differing outcome for a broker in the data-brokers index. Reviewed before it can affect any record. Never auto-merged.
+title: "[data-broker outcome] "
+labels:
+  - outcome-report
+  - data-brokers
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Structured outcome reports only; reviewed before affecting any record; never auto-merged.
+
+        Do not include any personal information about yourself or anyone else (no names, addresses, phone numbers, email addresses or profile URLs). Reports that describe bypassing bot walls, captchas, rate limits or fraud controls will be rejected.
+  - type: input
+    id: broker_domain
+    attributes:
+      label: Broker domain
+      description: Registrable domain only, such as spokeo.com.
+      placeholder: spokeo.com
+    validations:
+      required: true
+  - type: input
+    id: run_timestamp_utc
+    attributes:
+      label: UTC run timestamp
+      placeholder: "2026-12-10T18:00:00Z"
+    validations:
+      required: true
+  - type: dropdown
+    id: observed_outcome_code
+    attributes:
+      label: Observed outcome_code
+      options:
+        - submitted
+        - waiting_user_verification
+        - blocked_user_verification
+        - blocked_bot_wall
+        - blocked_captcha
+        - no_listing_ambiguous
+        - error
+    validations:
+      required: true
+  - type: dropdown
+    id: environment_class
+    attributes:
+      label: Egress
+      options:
+        - residential_egress
+        - cloud_egress
+        - unrecorded
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and path taken (public UI only)
+      description: Describe only standard, publicly offered UI paths. No personal data.
+    validations:
+      required: true

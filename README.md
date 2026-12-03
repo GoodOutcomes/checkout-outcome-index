@@ -1,4 +1,15 @@
-# checkout-outcome-index
+# checkout-outcome-index (GoodOutcomes)
+
+Agent-callable outcome indexes: narrow scope, explicit outcomes, observation dates, explicit unknowns. One repo, one read-only MCP endpoint, two verticals:
+
+| Vertical | What it is | Folder / docs | MCP tools |
+|---|---|---|---|
+| `checkout` | 32 US retailers: can an agent reach payment as a guest? (2026-11-30 seed) | this README, [`data/`](data/) | `check_checkout`, `list_stores` |
+| `data-brokers` | 50 US data brokers: can an agent complete the opt-out? 32% agent-completable, 20% dead or broken (2026-12-03, v1.0) | [`data-brokers/`](data-brokers/README.md), [agent usage](data-brokers/AGENT_USAGE.md) | `check_data_broker`, `list_data_brokers` |
+
+The sections below describe the `checkout` vertical. The `data-brokers` vertical, including its explicit agent safety boundary, is documented in [data-brokers/README.md](data-brokers/README.md).
+
+## checkout vertical
 
 [![GoodOutcomes/checkout-outcome-index MCP server](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index/badges/score.svg)](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index)
 
@@ -65,10 +76,12 @@ The live check returns the store record when the domain is in the seed, or `{ "f
 
 ## Read-only MCP endpoint
 
-`POST /mcp` is a JSON-RPC 2.0, read-only MCP server (`protocolVersion` 2024-11-05) with two tools:
+`POST /mcp` is a JSON-RPC 2.0, read-only MCP server (`protocolVersion` 2024-11-05) with four tools, two per vertical:
 
 - `check_checkout` (`{ "domain": "walgreens.com" }`) — returns the store record plus freshness fields
 - `list_stores` (`{ "min_score": 4 }` optional) — returns tracked domains, scores, and `guest_checkout_supported`
+- `check_data_broker` (`{ "broker": "spokeo.com" }`) — data-brokers vertical: outcome record, `recommended_agent_action`, next step, safety boundary, freshness (see [data-brokers/README.md](data-brokers/README.md))
+- `list_data_brokers` (optional `recommended_agent_action`, `broker_category`, `outcome_code`) — data-brokers vertical
 
 ```bash
 curl -s -X POST https://checkout-outcome-index.goodoutcomes.workers.dev/mcp \
@@ -114,6 +127,6 @@ Structured outcome reports only; reviewed before affecting any summary; never au
 
 ## Read-only tool surface
 
-v0 ships a local read-only CLI tool, `check_store_checkout(domain)`, and the live `POST /mcp` tools `check_checkout` and `list_stores`. There are no write tools in this release.
+Local read-only CLIs: `check_store_checkout(domain)` (`node mcp/check-store.mjs`) and `check_data_broker(broker)` (`node mcp/check-broker.mjs`). Live `POST /mcp` tools: `check_checkout`, `list_stores`, `check_data_broker`, `list_data_brokers`. There are no write tools in this release.
 
 Source repository: https://github.com/GoodOutcomes/checkout-outcome-index
