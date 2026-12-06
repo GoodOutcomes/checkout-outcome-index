@@ -1,6 +1,6 @@
 # checkout-outcome-index (GoodOutcomes)
 
-Agent-callable outcome indexes: narrow scope, explicit outcomes, observation dates, explicit unknowns. One repo, one read-only MCP endpoint, two verticals:
+Agent-callable outcome indexes: narrow scope, explicit outcomes, observation dates, explicit unknowns. One repo, one read-only MCP tool surface (local stdio server and hosted endpoint), two verticals:
 
 | Vertical | What it is | Folder / docs | MCP tools |
 |---|---|---|---|
@@ -74,7 +74,31 @@ node mcp/check-store.mjs quince.com
 
 The live check returns the store record when the domain is in the seed, or `{ "found": false, "domain": "...", "message": "not in seed", ... }` when it is not. Both shapes include the freshness fields and `feedback_url` at the top level. Source data is also in `data/store-checkout-registry-v0.2.json`.
 
-## Read-only MCP endpoint
+## Run locally (stdio)
+
+This repository contains a locally runnable MCP server. It exposes the same four read-only tools as the hosted `POST /mcp` endpoint (`check_checkout`, `list_stores`, `check_data_broker`, `list_data_brokers`), reads the seed data in this repo, and works offline with no network calls.
+
+```bash
+npm install
+npm run mcp
+```
+
+Example MCP client config (stdio transport). Point `args` at your local clone:
+
+```json
+{
+  "mcpServers": {
+    "checkout-outcome-index": {
+      "command": "node",
+      "args": ["/absolute/path/to/checkout-outcome-index/bin/checkout-outcome-index-mcp.js"]
+    }
+  }
+}
+```
+
+A Dockerfile is included so the same stdio server can be built and run in a container (`docker build -t checkout-outcome-index-mcp .` then `docker run -i checkout-outcome-index-mcp`).
+
+## Read-only MCP endpoint (hosted)
 
 `POST /mcp` is a JSON-RPC 2.0, read-only MCP server (`protocolVersion` 2024-11-05) with four tools, two per vertical:
 
@@ -127,6 +151,6 @@ Structured outcome reports only; reviewed before affecting any summary; never au
 
 ## Read-only tool surface
 
-Local read-only CLIs: `check_store_checkout(domain)` (`node mcp/check-store.mjs`) and `check_data_broker(broker)` (`node mcp/check-broker.mjs`). Live `POST /mcp` tools: `check_checkout`, `list_stores`, `check_data_broker`, `list_data_brokers`. There are no write tools in this release.
+Local stdio MCP server: `npm run mcp` (or `node bin/checkout-outcome-index-mcp.js`). Same tools as the hosted endpoint: `check_checkout`, `list_stores`, `check_data_broker`, `list_data_brokers`. Local read-only CLIs: `check_store_checkout(domain)` (`node mcp/check-store.mjs`) and `check_data_broker(broker)` (`node mcp/check-broker.mjs`). Live `POST /mcp` is also available. There are no write tools in this release.
 
 Source repository: https://github.com/GoodOutcomes/checkout-outcome-index

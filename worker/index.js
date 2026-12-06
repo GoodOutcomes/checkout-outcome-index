@@ -9,7 +9,6 @@ import dataBrokersIndex from "../data-brokers/data/index_v1.0.json" with { type:
 import {
   checkDomain,
   wrapRegistry,
-  freshnessFields,
   fetchCountEvent,
   logFetchCount,
   utcDateString,
@@ -20,8 +19,8 @@ import {
   listBrokers,
   wrapIndex,
   SAFETY_BOUNDARY_TEXT,
-  ACTIONS,
 } from "../lib/data-brokers.mjs";
+import { MCP_TOOLS, PROTOCOL_VERSION, SERVER_INFO, callTool, toolTextResult } from "../lib/mcp-tools.mjs";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -45,65 +44,6 @@ const CORS_ALLOW_HEADERS = {
 
 const STATS_NOTE =
   "Aggregate counts only; no IPs, raw User-Agents, or personal data stored.";
-
-const MCP_TOOLS = [
-  {
-    name: "check_checkout",
-    description:
-      "Look up a store domain in the 2026-11-30 32-store guest-checkout reachability seed. Read-only. Returns the store record plus freshness fields, or found=false / not in seed.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        domain: { type: "string", description: "Store domain, such as walgreens.com" },
-      },
-      required: ["domain"],
-    },
-  },
-  {
-    name: "list_stores",
-    description:
-      "List tracked store domains with score and guest_checkout_supported. Optional min_score filters to stores with score >= min_score. Read-only.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        min_score: {
-          type: "number",
-          description: "Optional minimum score (inclusive), such as 4",
-        },
-      },
-    },
-  },
-  {
-    name: "check_data_broker",
-    description:
-      "Look up a US data broker (domain, name, or umbrella brand) in the 2026-12-03 50-broker opt-out outcome index. Read-only. Returns the outcome record, recommended_agent_action (automate_form | hand_off_to_user | skip_dead | use_umbrella_parent), next_step and freshness fields, or found=false / not in index. " +
-      "SAFETY BOUNDARY: " + SAFETY_BOUNDARY_TEXT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        broker: { type: "string", description: "Broker domain or name, such as spokeo.com or Spokeo" },
-      },
-      required: ["broker"],
-    },
-  },
-  {
-    name: "list_data_brokers",
-    description:
-      "List tracked data brokers with broker_category, outcome_code and recommended_agent_action, plus the index summary. Optional AND-combined filters. Read-only. Same safety boundary as check_data_broker: " +
-      SAFETY_BOUNDARY_TEXT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        recommended_agent_action: { type: "string", enum: ACTIONS },
-        broker_category: {
-          type: "string",
-          enum: ["people_search", "b2b_contact", "commercial_marketing", "credit_property"],
-        },
-        outcome_code: { type: "string", description: "Optional outcome_code filter, such as waiting_user_verification" },
-      },
-    },
-  },
-];
 
 export async function handleRequest(request, opts = {}) {
   const reg = opts.registry || registry;
@@ -238,9 +178,9 @@ async function handleMcp(request, { reg, brokers, nowDate, env, ctx }) {
 
   if (method === "initialize") {
     return jsonRpc(id ?? null, {
-      protocolVersion: "2024-11-05",
+      protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {} },
-      serverInfo: { name: "checkout-outcome-index", version: "0.3.0" },
+      serverInfo: SERVER_INFO,
     });
   }
 
@@ -255,60 +195,23 @@ async function handleMcp(request, { reg, brokers, nowDate, env, ctx }) {
   if (method === "tools/call") {
     const name = msg.params && msg.params.name;
     const args = (msg.params && msg.params.arguments) || {};
+    const called = callTool(name, args, { registry: reg, brokers, nowDate });
+    if (!called.ok) {
+      return jsonRpcError(id ?? null, -32601, "Unknown tool");
+    }
+    const result = called.payload;
     if (name === "check_checkout") {
-      const result = checkDomain(reg, args.domain || "", nowDate);
       scheduleIncrement(ctx, env, { domain: result.domain || "all", ua: "mcp", nowDate });
-      return jsonRpc(id ?? null, {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-      });
-    }
-    if (name === "list_stores") {
-      let stores = (reg.stores || []).map((s) => ({
-        domain: s.domain,
-        score: s.score,
-        guest_checkout_supported: s.guest_checkout_supported,
-      }));
-      if (args.min_score !== undefined && args.min_score !== null && args.min_score !== "") {
-        const min = Number(args.min_score);
-        if (Number.isFinite(min)) {
-          stores = stores.filter((s) => s.score >= min);
-        }
-      }
-      const result = {
-        stores,
-        count: stores.length,
-        ...freshnessFields(reg, null, nowDate),
-      };
+    } else if (name === "list_stores") {
       scheduleIncrement(ctx, env, { domain: "mcp_list", ua: "mcp", nowDate });
-      return jsonRpc(id ?? null, {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-      });
-    }
-    if (name === "check_data_broker") {
-      const result = checkBroker(brokers, args.broker || args.domain || "", nowDate);
+    } else if (name === "check_data_broker") {
       // Anonymized: only a matched public broker domain is counted; free text never is.
       const countKey = "data-brokers:" + (result.found ? result.query_key : "unmatched");
       scheduleIncrement(ctx, env, { domain: countKey, ua: "mcp", nowDate });
-      return jsonRpc(id ?? null, {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-      });
-    }
-    if (name === "list_data_brokers") {
-      const result = listBrokers(
-        brokers,
-        {
-          recommended_agent_action: args.recommended_agent_action,
-          broker_category: args.broker_category,
-          outcome_code: args.outcome_code,
-        },
-        nowDate
-      );
+    } else if (name === "list_data_brokers") {
       scheduleIncrement(ctx, env, { domain: "data-brokers:mcp_list", ua: "mcp", nowDate });
-      return jsonRpc(id ?? null, {
-        content: [{ type: "text", text: JSON.stringify(result) }],
-      });
     }
-    return jsonRpcError(id ?? null, -32601, "Unknown tool");
+    return jsonRpc(id ?? null, toolTextResult(result));
   }
 
   if (isNotification) {

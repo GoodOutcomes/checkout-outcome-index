@@ -184,7 +184,7 @@ eq((await get("/v1.0/data-brokers/check?broker=nope.example")).body.found, false
 eq((await get("/v0.2/check?domain=quince.com", { nowDate: "2026-11-30" })).body.store.score, 4, "checkout vertical still routes");
 
 const init = await mcp({ jsonrpc: "2.0", id: 1, method: "initialize" });
-eq(init.result.serverInfo.version, "0.3.0", "mcp serverInfo.version 0.3.0");
+eq(init.result.serverInfo.version, "0.4.0", "mcp serverInfo.version 0.4.0");
 const tools = (await mcp({ jsonrpc: "2.0", id: 2, method: "tools/list" })).result.tools;
 eq(tools.map((t) => t.name).sort(), ["check_checkout", "check_data_broker", "list_data_brokers", "list_stores"], "mcp exposes both verticals");
 for (const t of tools.filter((t) => t.name.endsWith("data_broker") || t.name.endsWith("data_brokers"))) {

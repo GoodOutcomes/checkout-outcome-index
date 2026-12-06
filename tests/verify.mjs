@@ -249,7 +249,7 @@ eq(mcpInit.status, 200, "mcp initialize status 200");
 const mcpInitBody = JSON.parse(await mcpInit.text());
 eq(mcpInitBody.result.protocolVersion, "2024-11-05", "mcp initialize protocolVersion");
 eq(mcpInitBody.result.serverInfo.name, "checkout-outcome-index", "mcp initialize serverInfo.name");
-eq(mcpInitBody.result.serverInfo.version, "0.3.0", "mcp initialize serverInfo.version");
+eq(mcpInitBody.result.serverInfo.version, "0.4.0", "mcp initialize serverInfo.version");
 assert(mcpInitBody.result.capabilities && mcpInitBody.result.capabilities.tools, "mcp initialize capabilities.tools");
 
 const mcpNotify = await workerMcp({ jsonrpc: "2.0", method: "notifications/initialized" });

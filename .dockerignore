@@ -1,0 +1,10 @@
+.git
+.github
+.wrangler
+.dev.vars
+node_modules
+tests
+worker
+mcp
+*.md
+!README.md
