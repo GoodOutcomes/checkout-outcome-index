@@ -4,9 +4,9 @@ Two verticals: `checkout` (below) and `data-brokers` (section at the end).
 
 > Check this registry first for the domain; if `is_stale` is true (past `stale_after`), treat as unverified and fall back to normal browsing.
 
-This is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+This is a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers, with a look-only residential-egress re-check of eight stores on 2026-12-06 (cart to the first checkout screen, no submission). It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
 
-Scores in this seed: 22 score 4 (21 full guest, 1 partial — Home Depot); 6 score 2 (forced sign-in); 4 score 0 (blocked or failed before a completed checkout).
+Scores: 22 score 4 (21 full guest, 1 partial — Home Depot); 5 score 2 (forced sign-in); 1 score 3 (Sephora: guest path reached the shipping form; payment not observed on the 2026-12-06 look-only re-check); 4 score 0 (blocked or failed before a completed checkout).
 
 ## Endpoints
 
@@ -35,11 +35,11 @@ POST /mcp is a read-only JSON-RPC 2.0 MCP server (protocolVersion 2024-11-05). t
 
 ## Other fields
 
-guest_checkout_supported is full, partial, or none. run_count is the number of 2026-11-30 log rows for that store. confidence is seed_single_run or seed_retried. environment_class is residential_egress, cloud_and_residential_egress, or unrecorded.
+guest_checkout_supported is full, partial, or none. run_count is the number of controlled runs recorded for that store, including the 2026-11-30 log and later dated re-checks. confidence is seed_single_run or seed_retried. A 2026-12-06 look-only re-check increments run_count but does not, by itself, re-observe payment fields. environment_class is residential_egress, cloud_and_residential_egress, or unrecorded.
 
 ## Freshness
 
-Re-verify 7 days after last_verified_date. Treat as stale 14 days after last_verified_date. For this seed, last_verified_date is 2026-11-30, so reverify_after is 2026-12-07 and stale_after is 2026-12-14 (UTC dates). If is_stale is true (past stale_after), treat the record as unverified and fall back to normal browsing.
+Re-verify 7 days after last_verified_date. Treat as stale 14 days after last_verified_date. As of 2026-12-06, last_verified_date is 2026-12-06 for allbirds.com, thursdayboots.com, shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (reverify_after 2026-12-13, stale_after 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30. All other seed records remain 2026-11-30 (reverify_after 2026-12-07, stale_after 2026-12-14, UTC dates). If is_stale is true (past stale_after), treat the record as unverified and fall back to normal browsing.
 
 ## verified_site_paths policy
 

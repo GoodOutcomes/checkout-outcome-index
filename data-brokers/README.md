@@ -113,7 +113,7 @@ Changes from the v0.2 working file: `awaiting_email_confirmation` merged into `w
 
 ## Freshness cadence
 
-Every record has `last_verified_at` (2026-12-03 for this release).
+Every record has `last_verified_at` (2026-12-03 for the original v1.0 observations; PeekYou, BeenVerified, USPhoneBook, and Radaris were page-state or URL re-checked on 2026-12-06).
 
 - Monthly full 50-broker sweep for the first 3 to 4 months.
 - Then: monthly sweep of the 20 to 25 most-requested brokers and a quarterly sweep of all 50. The top list is driven by anonymized lookup counts (`GET /v0.2/stats` aggregates only: broker domain, UTC day, coarse client class; no IPs, no raw User-Agents, no free-text queries).

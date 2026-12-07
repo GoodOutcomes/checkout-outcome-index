@@ -13,9 +13,9 @@ The sections below describe the `checkout` vertical. The `data-brokers` vertical
 
 [![GoodOutcomes/checkout-outcome-index MCP server](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index/badges/score.svg)](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index)
 
-v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers, with a look-only residential-egress re-check of eight stores on 2026-12-06 (cart to the first checkout screen, no submission). It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
 
-Scores in this seed: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 6 scored 2 (forced sign-in), and 4 scored 0 (blocked or failed before a completed checkout).
+Scores: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 5 scored 2 (forced sign-in), 1 scored 3 (Sephora: guest path reached the shipping form; payment was not observed on the 2026-12-06 look-only re-check), and 4 scored 0 (blocked or failed before a completed checkout).
 
 ## Agent instruction
 
@@ -30,17 +30,17 @@ Check this registry first for the domain; if `is_stale` is true (past `stale_aft
 
 ## Guest checkout, run count, and environment
 
-- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order; also used in this seed when a guest option was offered and then returned the shopper to sign-in before payment), or `none` (forced sign-in before checkout, or checkout was never reached).
-- `account_required_to_submit`: `true`, `false`, or `null` when checkout was never reached.
-- `run_count`: number of controlled runs recorded in the 2026-11-30 log for that store.
-- `confidence`: `seed_single_run` when `run_count` is 1; `seed_retried` when `run_count` is greater than 1. This is still a seed, not an independent later verification window.
+- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order; also used when a guest option was offered and payment was not reached — Gap returned the shopper to sign-in; Sephora's 2026-12-06 look-only re-check reached the shipping form and stopped, so `full` is not claimed), or `none` (forced sign-in before checkout, or checkout was never reached).
+- `account_required_to_submit`: `true`, `false`, or `null` when unknown or checkout was never reached.
+- `run_count`: number of controlled runs recorded for that store, including the 2026-11-30 log and later dated re-checks noted on the record.
+- `confidence`: `seed_single_run` when `run_count` is 1; `seed_retried` when `run_count` is greater than 1. A 2026-12-06 look-only re-check increments `run_count` but does not, by itself, re-observe payment fields.
 - `environment_class`: `residential_egress`, `cloud_and_residential_egress`, or `unrecorded` when the log does not state the egress.
 
 ## Freshness
 
 Records use `last_verified_date`. Re-verify 7 days after that date (`reverify_after`). Treat as stale 14 days after (`stale_after`). Every live lookup response includes `last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status` (`fresh`, `reverify_due`, or `stale`), and `feedback_url` at the top level. If `is_stale` is true, treat the record as unverified.
 
-For this seed, `last_verified_date` is 2026-11-30, so `reverify_after` is 2026-12-07 and `stale_after` is 2026-12-14 (compared as UTC dates).
+As of 2026-12-06, `last_verified_date` is 2026-12-06 for allbirds.com, thursdayboots.com, shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30 because the re-check stopped at the email/sign-in screen. All other seed records remain 2026-11-30 (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
 
 ## verified_site_paths policy
 

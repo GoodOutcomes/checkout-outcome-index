@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "vertical": "data-brokers",
   "name": "Data-Broker Opt-Out Outcome Index",
-  "last_updated": "2026-12-03",
+  "last_updated": "2026-12-06",
   "observation_window": "2026-12-03",
   "methodology": "Single-attempt autonomous browser check of each broker's public opt-out flow. Residential egress for all 50 brokers; a 6-broker subsample was also tried from cloud/datacenter egress. Captchas were attempted only in the ordinary interactive way, with no solving services, workarounds or bypasses. The agent stopped at the first field outside the safety boundary. No personal data about any individual is recorded in this dataset.",
   "safety_boundary": {
@@ -123,7 +123,7 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Hard 403 on cloud IP; residential cleared reCAPTCHA on 1st try, but submit button greyed out with no confirmation banner and no email arrived within 15 minutes.",
+      "friction_notes": "Hard 403 on cloud IP; residential cleared reCAPTCHA on 1st try, but submit button greyed out with no confirmation banner and no email arrived within 15 minutes. 2026-12-06: the opt-out landing page returned HTTP 200 from cloud egress; the form was not re-tested.",
       "last_verified_at": "2026-12-03"
     },
     {
@@ -209,7 +209,7 @@
     {
       "broker": "BeenVerified",
       "domain": "beenverified.com",
-      "opt_out_url": "https://www.beenverified.com/app/optout/search",
+      "opt_out_url": "https://www.beenverified.com/svc/optout/search/",
       "parent_network": "The Lifetime Value Co. (LTVCO)",
       "umbrella_suppression": false,
       "umbrella_brands": null,
@@ -231,8 +231,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Cloud IP hit Cloudflare Error 1005 ASN ban; residential cleared Turnstile after brief auto-verify wait; limits online opt-out to one record per submission.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "2026-12-06: https://www.beenverified.com/app/optout/search redirects to https://www.beenverified.com/svc/optout/search/; the redirect chain ended at /svc/optout/search/optouts, which showed a first/last name and state search. A Cloudflare interstitial was cleared by waiting. Outcome was not re-run past this look. Prior 2026-12-03: Cloud IP hit Cloudflare Error 1005 ASN ban; residential cleared Turnstile after brief auto-verify wait; limits online opt-out to one record per submission.",
+      "last_verified_at": "2026-12-06"
     },
     {
       "broker": "Radaris",
@@ -261,8 +261,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": "~3 hours",
-      "friction_notes": "Profile-URL box stalled and profile 'Control my info' CTA redirects to a paid OneRep upsell; name/city search + reCAPTCHA succeeded, though confirmation email had not arrived within 10 minutes.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "2026-12-06 look-only: https://radaris.com/control/privacy now redirects to https://radaris.com/radar/ ('Privacy Monitor - Personal Privacy Scan'), which offered a name-scan search only; no opt-out form was visible. No Atlas/court notice was seen on the page. The homepage stated it does not offer information on New Jersey residents. KrebsOnSecurity (2026-09-16) reported that a New Jersey court ordered radaris.com and more than a dozen other Radaris-family domains transferred to Atlas Data Privacy Corp; that domain-transfer report was not confirmed on the 2026-12-06 page and is recorded here as unconfirmed context. The opt-out path has changed. outcome_code remains waiting_user_verification because the schema has no needs-re-test state; that 2026-12-03 outcome should not be treated as current. Prior 2026-12-03: Profile-URL box stalled and profile 'Control my info' CTA redirects to a paid OneRep upsell; name/city search + reCAPTCHA succeeded, though confirmation email had not arrived within 10 minutes.",
+      "last_verified_at": "2026-12-06"
     },
     {
       "broker": "Intelius (PeopleConnect)",
@@ -409,13 +409,13 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Site and opt-out URL replaced by a legal domain-transfer notice (Atlas Data Privacy Corp v. PeekYou LLC, NJ Superior Court ESX-L-003299-25) with no search or opt-out form.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "As of 2026-12-06 the opt-out URL still shows a Daniel's Law domain-update notice: the domain is controlled by Atlas Data Privacy Corporation, and Atlas Data Privacy Corp v. PeekYou LLC (NJ Superior Court, Essex County, ESX-L-003299-25) has been settled. No search or opt-out form is present.",
+      "last_verified_at": "2026-12-06"
     },
     {
       "broker": "USPhoneBook",
       "domain": "usphonebook.com",
-      "opt_out_url": "https://www.usphonebook.com/opt-out",
+      "opt_out_url": "https://www.usphonebook.com/removal",
       "parent_network": "USPhoneBook",
       "umbrella_suppression": false,
       "umbrella_brands": null,
@@ -438,8 +438,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Search loaded cleanly over residential egress; multiple same-city profiles required user disambiguation prior to 24-hour expiring email-link flow.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "2026-12-06: https://www.usphonebook.com/opt-out now redirects to https://www.usphonebook.com/removal. The form asks for role, name, email, authorization, and a reCAPTCHA checkbox, and uses an email-link flow. Outcome was not re-run past this look. Prior 2026-12-03: search loaded cleanly over residential egress; multiple same-city profiles required user disambiguation prior to 24-hour expiring email-link flow.",
+      "last_verified_at": "2026-12-06"
     },
     {
       "broker": "ClustrMaps",
