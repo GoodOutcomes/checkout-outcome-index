@@ -58,8 +58,9 @@ assert(R.every((r) => r.umbrella_parent === null || typeof r.umbrella_parent ===
 assert(R.every((r) => r.email_confirmation_observed === null || typeof r.email_confirmation_observed === "boolean"), "email_confirmation_observed true/false/null");
 const submitted = (r) => r.outcome_code === "submitted" || r.outcome_code === "waiting_user_verification";
 assert(R.every((r) => submitted(r) === (r.email_confirmation_observed !== null)), "email_confirmation_observed null iff nothing submitted");
-eq(R.find((r) => r.broker === "Radaris").email_confirmation_observed, true, "Radaris email_confirmation_observed true");
-eq(R.find((r) => r.broker === "Radaris").outcome_code, "waiting_user_verification", "Radaris waiting_user_verification");
+eq(R.find((r) => r.broker === "Radaris").email_confirmation_observed, null, "Radaris email_confirmation_observed null after 2026-12-06 recode");
+eq(R.find((r) => r.broker === "Radaris").outcome_code, "error", "Radaris outcome_code error after 2026-12-06 recode");
+eq(R.find((r) => r.broker === "Radaris").recommended_agent_action, "hand_off_to_user", "Radaris recommended_agent_action hand_off_to_user");
 
 // ---- rules for recommended_agent_action --------------------------------
 assert(R.filter((r) => r.recommended_agent_action === "skip_dead").every((r) => r.outcome_code === "error"), "skip_dead only on error");
@@ -90,8 +91,8 @@ eq(S.outcome_counts, count("outcome_code"), "summary outcome_counts match record
 eq(S.recommended_agent_action_counts, count("recommended_agent_action"), "summary action counts match records");
 eq(S.broker_category_counts, count("broker_category"), "summary category counts match records");
 eq(S.email_confirmations_observed, R.filter((r) => r.email_confirmation_observed === true).length, "summary email_confirmations_observed");
-eq(S.agent_completable, { count: 16, pct: 32 }, "headline 32% agent-completable");
-eq(S.dead_or_broken, { count: 10, pct: 20 }, "headline 20% dead or broken");
+eq(S.agent_completable, { count: 15, pct: 30 }, "headline 30% agent-completable");
+eq(S.dead_or_broken, { count: 11, pct: 22 }, "headline 22% dead or broken");
 eq(Object.values(S.outcome_counts).reduce((a, b) => a + b, 0), 50, "outcome counts sum to 50");
 
 // ---- CSV parity ---------------------------------------------------------
@@ -150,7 +151,7 @@ assert(/stale/.test(checkBroker(index, "spokeo.com", "2027-03-04").agent_guidanc
 assert(R.every((r) => findBroker(index, r.domain).record === r), "every domain resolves to its own record");
 assert(R.every((r) => findBroker(index, r.broker).record === r), "every broker name resolves to its own record");
 const lst = listBrokers(index, { recommended_agent_action: "automate_form" }, "2026-12-03");
-eq(lst.count, 15, "list automate_form 15");
+eq(lst.count, 14, "list automate_form 14");
 eq(listBrokers(index, { broker_category: "b2b_contact" }, "2026-12-03").count, 6, "list b2b_contact 6");
 eq(listBrokers(index, {}, "2026-12-03").count, 50, "list all 50");
 eq(listBrokers(index, { recommended_agent_action: "skip_dead", broker_category: "commercial_marketing" }, "2026-12-03").count, 1, "AND filters");
@@ -214,11 +215,11 @@ assert(![...kv.store.keys()].some((k) => k.includes("free text")), "no free-text
 
 // llms parity + root text mentions
 eq(llmsText, readFileSync(join(root, "worker/llms.txt"), "utf8"), "root llms.txt and worker/llms.txt identical");
-assert(/data-brokers/.test(llmsText) && /check_data_broker/.test(llmsText) && /32%/.test(llmsText), "llms.txt documents the data-brokers vertical");
+assert(/data-brokers/.test(llmsText) && /check_data_broker/.test(llmsText) && /30%/.test(llmsText), "llms.txt documents the data-brokers vertical");
 const readme = readFileSync(join(root, "README.md"), "utf8");
 assert(/`checkout`/.test(readme) && /`data-brokers`/.test(readme), "root README lists both verticals");
 const dbReadme = readFileSync(join(root, "data-brokers/README.md"), "utf8");
-assert(/32%/.test(dbReadme) && /20%/.test(dbReadme) && /safety boundary/i.test(dbReadme) && /prompt_injection_observed/.test(dbReadme), "data-brokers README has headline, boundary, footnote");
+assert(/30%/.test(dbReadme) && /22%/.test(dbReadme) && /safety boundary/i.test(dbReadme) && /prompt_injection_observed/.test(dbReadme), "data-brokers README has headline, boundary, footnote");
 for (const a of E.recommended_agent_action) assert(readFileSync(join(root, "data-brokers/AGENT_USAGE.md"), "utf8").includes('"recommended_agent_action": "' + a + '"'), "AGENT_USAGE has a JSON example for " + a);
 
 // ---- CLI + stdio MCP ----------------------------------------------------

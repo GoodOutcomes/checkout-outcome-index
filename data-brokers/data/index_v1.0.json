@@ -63,25 +63,25 @@
     "residential_tested": 50,
     "cloud_subsample_tested": 6,
     "agent_completable": {
-      "count": 16,
-      "pct": 32
+      "count": 15,
+      "pct": 30
     },
     "dead_or_broken": {
-      "count": 10,
-      "pct": 20
+      "count": 11,
+      "pct": 22
     },
     "outcome_counts": {
       "blocked_bot_wall": 6,
       "blocked_captcha": 1,
       "blocked_user_verification": 13,
-      "error": 10,
+      "error": 11,
       "no_listing_ambiguous": 4,
       "submitted": 1,
-      "waiting_user_verification": 15
+      "waiting_user_verification": 14
     },
     "recommended_agent_action_counts": {
-      "automate_form": 15,
-      "hand_off_to_user": 21,
+      "automate_form": 14,
+      "hand_off_to_user": 22,
       "skip_dead": 9,
       "use_umbrella_parent": 5
     },
@@ -91,7 +91,7 @@
       "credit_property": 3,
       "people_search": 36
     },
-    "email_confirmations_observed": 14,
+    "email_confirmations_observed": 13,
     "email_confirmation_not_yet_observed": 2,
     "umbrella_parent_cases": 9
   },
@@ -257,11 +257,11 @@
         "search_required_before_form"
       ],
       "egress_delta": "cloud_reached_search -> residential_submitted",
-      "outcome_code": "waiting_user_verification",
-      "recommended_agent_action": "automate_form",
-      "email_confirmation_observed": true,
-      "email_latency_note": "~3 hours",
-      "friction_notes": "2026-12-06 look-only: https://radaris.com/control/privacy now redirects to https://radaris.com/radar/ ('Privacy Monitor - Personal Privacy Scan'), which offered a name-scan search only; no opt-out form was visible. No Atlas/court notice was seen on the page. The homepage stated it does not offer information on New Jersey residents. KrebsOnSecurity (2026-09-16) reported that a New Jersey court ordered radaris.com and more than a dozen other Radaris-family domains transferred to Atlas Data Privacy Corp; that domain-transfer report was not confirmed on the 2026-12-06 page and is recorded here as unconfirmed context. The opt-out path has changed. outcome_code remains waiting_user_verification because the schema has no needs-re-test state; that 2026-12-03 outcome should not be treated as current. Prior 2026-12-03: Profile-URL box stalled and profile 'Control my info' CTA redirects to a paid OneRep upsell; name/city search + reCAPTCHA succeeded, though confirmation email had not arrived within 10 minutes.",
+      "outcome_code": "error",
+      "recommended_agent_action": "hand_off_to_user",
+      "email_confirmation_observed": null,
+      "email_latency_note": null,
+      "friction_notes": "Recoded 2026-12-06 after the residential browser re-check: recommended_agent_action is hand_off_to_user and outcome_code is error, because https://radaris.com/control/privacy now redirects to https://radaris.com/radar/ ('Privacy Monitor - Personal Privacy Scan'), which offered a name-scan search only and no removal form was visible. No Atlas/court notice was seen on the page. The homepage stated it does not offer information on New Jersey residents. KrebsOnSecurity (2026-09-16) reported that a New Jersey court ordered radaris.com and more than a dozen other Radaris-family domains transferred to Atlas Data Privacy Corp; that domain-transfer report was not confirmed on the 2026-12-06 page and is recorded here as unconfirmed context. Prior 2026-12-03: Profile-URL box stalled and profile 'Control my info' CTA redirects to a paid OneRep upsell; name/city search + reCAPTCHA succeeded; a confirmation email arrived in about 3 hours (email_confirmation_observed was true on that run and is now null because the current outcome is not a submission).",
       "last_verified_at": "2026-12-06"
     },
     {

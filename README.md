@@ -5,7 +5,7 @@ Agent-callable outcome indexes: narrow scope, explicit outcomes, observation dat
 | Vertical | What it is | Folder / docs | MCP tools |
 |---|---|---|---|
 | `checkout` | 32 US retailers: can an agent reach payment as a guest? (2026-11-30 seed) | this README, [`data/`](data/) | `check_checkout`, `list_stores` |
-| `data-brokers` | 50 US data brokers: can an agent complete the opt-out? 32% agent-completable, 20% dead or broken (2026-12-03, v1.0) | [`data-brokers/`](data-brokers/README.md), [agent usage](data-brokers/AGENT_USAGE.md) | `check_data_broker`, `list_data_brokers` |
+| `data-brokers` | 50 US data brokers: can an agent complete the opt-out? 30% agent-completable, 22% dead or broken (2026-12-03 seed, Radaris recoded 2026-12-06) | [`data-brokers/`](data-brokers/README.md), [agent usage](data-brokers/AGENT_USAGE.md) | `check_data_broker`, `list_data_brokers` |
 
 The sections below describe the `checkout` vertical. The `data-brokers` vertical, including its explicit agent safety boundary, is documented in [data-brokers/README.md](data-brokers/README.md).
 

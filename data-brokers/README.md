@@ -4,21 +4,21 @@ Second vertical of the GoodOutcomes outcome indexes, alongside [`checkout`](../R
 
 ## Headline
 
-**Only 32% (16 of 50) of the US data-broker opt-out flows we tested could be completed by an agent without handing over sensitive PII. 20% (10 of 50) were dead, broken or retired.**
+**Only 30% (15 of 50) of the US data-broker opt-out flows we tested could be completed by an agent without handing over sensitive PII. 22% (11 of 50) were dead, broken or retired.**
 
 Each broker's public opt-out flow was attempted once, autonomously, on 2026-12-03:
 
 | outcome_code | Count | Share | Meaning for an agent |
 |---|---:|---:|---|
 | `submitted` | 1 | 2% | Form submitted; no email step observed yet |
-| `waiting_user_verification` | 15 | 30% | Form submitted; broker emailed a link the **user** must click |
+| `waiting_user_verification` | 14 | 28% | Form submitted; broker emailed a link the **user** must click |
 | `blocked_user_verification` | 13 | 26% | Form loaded but asks for address/ZIP, phone, DOB/age, ID, a profile URL, or rejects the tested state |
-| `error` | 10 | 20% | 404s, redirect loops, closed connections, retired portals, site-wide outages, unusable forms |
+| `error` | 11 | 22% | 404s, redirect loops, closed connections, retired portals, site-wide outages, unusable forms |
 | `blocked_bot_wall` | 6 | 12% | Hard WAF block (HTTP 403) even from residential egress |
 | `no_listing_ambiguous` | 4 | 8% | Search reached, but no exact match or no result cards rendered |
 | `blocked_captcha` | 1 | 2% | Image-puzzle captcha stopped the run |
 
-(`submitted` + `waiting_user_verification` = 16 = "agent-completable", 32%. `error` = 10 = "dead or broken", 20%.)
+(`submitted` + `waiting_user_verification` = 15 = "agent-completable", 30%. `error` = 11 = "dead or broken", 22%. Radaris was recoded to `error` / `hand_off_to_user` on 2026-12-06 after a residential browser re-check found the opt-out path no longer shows a removal form.)
 
 This is a seed: one attempt per broker, one day, 50 brokers. It is not a complete list of data brokers and not a statement about any broker's legal compliance.
 
@@ -67,12 +67,12 @@ A record is a pre-flight hint, not permission: if a live page asks for more than
 
 | Action | Count | Rule |
 |---|---:|---|
-| `automate_form` | 15 | Agent completed the flow with boundary-safe inputs (`submitted` or `waiting_user_verification`). The user still clicks the email link. |
-| `hand_off_to_user` | 21 | Blocked (PII gate, bot wall, captcha, ambiguous match) or alive but needs credentials the agent may not use (for example `Hunter.io` accepts only work/domain email). Give the user the URL and the reason. |
+| `automate_form` | 14 | Agent completed the flow with boundary-safe inputs (`submitted` or `waiting_user_verification`). The user still clicks the email link. |
+| `hand_off_to_user` | 22 | Blocked (PII gate, bot wall, captcha, ambiguous match), a path that no longer presents a removal form (for example Radaris, recoded 2026-12-06), or alive but needs credentials the agent may not use (for example `Hunter.io` accepts only work/domain email). Give the user the URL and the reason. |
 | `skip_dead` | 9 | `error` and the portal is broken, retired or unavailable. Do not spend a session. |
 | `use_umbrella_parent` | 5 | The site has no usable standalone path and routes to a parent. Use the parent's flow and follow the parent record's action. |
 
-`AnyWho` is counted agent-completable (its removal completed through Spokeo) but is tagged `use_umbrella_parent` because the agent should go to Spokeo directly. That is why 16 agent-completable outcomes map to 15 `automate_form` actions.
+`AnyWho` is counted agent-completable (its removal completed through Spokeo) but is tagged `use_umbrella_parent` because the agent should go to Spokeo directly. That is why 15 agent-completable outcomes map to 14 `automate_form` actions.
 
 ## Shared-backend map (`umbrella_parent`)
 

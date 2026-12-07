@@ -57,7 +57,7 @@ Source repository: https://github.com/GoodOutcomes/checkout-outcome-index
 
 > Check this index before opening a browser for a data-broker opt-out. Follow `recommended_agent_action`: automate_form | hand_off_to_user | skip_dead | use_umbrella_parent. If `is_stale` is true (past `stale_after`), treat the record as unverified and hand off to the user.
 
-A 2026-12-03 single-attempt test of the public opt-out flows of 50 US data brokers: 16 of 50 (32%) were completable by an agent without handing over sensitive PII, 10 of 50 (20%) were dead, broken or retired. Not a complete list of brokers. Records carry last_verified_at; re-test is monthly for the most-requested brokers and quarterly for all 50 (reverify_after = +30 days, stale_after = +90 days).
+A 2026-12-03 single-attempt test of the public opt-out flows of 50 US data brokers, with a 2026-12-06 recode of Radaris: 15 of 50 (30%) were completable by an agent without handing over sensitive PII, 11 of 50 (22%) were dead, broken or retired. Not a complete list of brokers. Records carry last_verified_at; re-test is monthly for the most-requested brokers and quarterly for all 50 (reverify_after = +30 days, stale_after = +90 days).
 
 - Data: https://raw.githubusercontent.com/GoodOutcomes/checkout-outcome-index/main/data-brokers/data/index_v1.0.json (CSV alongside)
 - https://checkout-outcome-index.goodoutcomes.workers.dev/v1.0/data-brokers/index.json
