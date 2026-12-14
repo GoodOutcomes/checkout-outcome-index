@@ -40,7 +40,7 @@ Check this registry first for the domain; if `is_stale` is true (past `stale_aft
 
 Records use `last_verified_date`. Re-verify 7 days after that date (`reverify_after`). Treat as stale 14 days after (`stale_after`). Every live lookup response includes `last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status` (`fresh`, `reverify_due`, or `stale`), and `feedback_url` at the top level. If `is_stale` is true, treat the record as unverified.
 
-As of 2026-12-06, `last_verified_date` is 2026-12-06 for allbirds.com, thursdayboots.com, shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30 because the re-check stopped at the email/sign-in screen. All other seed records remain 2026-11-30 (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
+As of 2026-12-14, `last_verified_date` is 2026-12-14 for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, and everlane.com (HTTP-only re-check on residential egress: cart to the guest contact/shipping step, payment not observed; `reverify_after` 2026-12-21, `stale_after` 2026-12-28), and is 2026-12-06 for shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30 because the re-check stopped at the email/sign-in screen. All other seed records remain 2026-11-30 (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
 
 ## verified_site_paths policy
 

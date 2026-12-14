@@ -39,7 +39,7 @@ guest_checkout_supported is full, partial, or none. run_count is the number of c
 
 ## Freshness
 
-Re-verify 7 days after last_verified_date. Treat as stale 14 days after last_verified_date. As of 2026-12-06, last_verified_date is 2026-12-06 for allbirds.com, thursdayboots.com, shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (reverify_after 2026-12-13, stale_after 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30. All other seed records remain 2026-11-30 (reverify_after 2026-12-07, stale_after 2026-12-14, UTC dates). If is_stale is true (past stale_after), treat the record as unverified and fall back to normal browsing.
+Re-verify 7 days after last_verified_date. Treat as stale 14 days after last_verified_date. As of 2026-12-14, last_verified_date is 2026-12-14 for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, and everlane.com (HTTP-only re-check on residential egress: cart to the guest contact/shipping step, payment not observed; reverify_after 2026-12-21, stale_after 2026-12-28), and is 2026-12-06 for shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (reverify_after 2026-12-13, stale_after 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30. All other seed records remain 2026-11-30 (reverify_after 2026-12-07, stale_after 2026-12-14, UTC dates). If is_stale is true (past stale_after), treat the record as unverified and fall back to normal browsing.
 
 ## verified_site_paths policy
 

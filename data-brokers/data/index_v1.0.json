@@ -861,7 +861,7 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Matches PublicRecordsNow stub template: /opt-out, /removal, and /privacy-rights all return 404, and the footer Privacy Policy links to #.",
+      "friction_notes": "Matches PublicRecordsNow stub template: /opt-out, /removal, and /privacy-rights all return 404, and the footer Privacy Policy links to #. 2026-12-14 HTTP look (residential egress): /opt-out, /removal and /privacy-rights now return 200 with the homepage template (identical size, no removal form) instead of a 404; still no opt-out path. outcome_code is unchanged and last_verified_at is not moved.",
       "last_verified_at": "2026-12-03"
     },
     {
