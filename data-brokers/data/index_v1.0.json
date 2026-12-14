@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "vertical": "data-brokers",
   "name": "Data-Broker Opt-Out Outcome Index",
-  "last_updated": "2026-12-06",
+  "last_updated": "2026-12-14",
   "observation_window": "2026-12-03",
   "methodology": "Single-attempt autonomous browser check of each broker's public opt-out flow. Residential egress for all 50 brokers; a 6-broker subsample was also tried from cloud/datacenter egress. Captchas were attempted only in the ordinary interactive way, with no solving services, workarounds or bypasses. The agent stopped at the first field outside the safety boundary. No personal data about any individual is recorded in this dataset.",
   "safety_boundary": {
@@ -518,7 +518,7 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Homepage loaded, but search request returned an immediate Cloudflare hard 403 block with no challenge.",
+      "friction_notes": "Homepage loaded, but search request returned an immediate Cloudflare hard 403 block with no challenge. 2026-12-14: the /opt-out landing page loaded (HTTP 200, name/phone/address search form) from cloud egress; the 2026-12-03 hard 403 was on the search request. Search and removal flow not re-tested.",
       "last_verified_at": "2026-12-03"
     },
     {
@@ -804,8 +804,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /static/view/optout/ loops on /optout until ERR_TOO_MANY_REDIRECTS; /do-not-sell, /privacy-rights, and /opt-out return router 404s, and footer Privacy Policy links to #.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /static/view/optout/ loops on /optout until ERR_TOO_MANY_REDIRECTS; /do-not-sell, /privacy-rights, and /opt-out return router 404s, and footer Privacy Policy links to #. 2026-12-14: re-read from cloud egress with curl; the legacy opt-out URL still redirects to /optout in a loop (no form reached). Same failure as the 2026-12-03 browser run.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "CheckPeople",
@@ -916,8 +916,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Homepage and /opt-out failed with net::ERR_CONNECTION_CLOSED over HTTPS and HTTP 500 from Pingora.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Homepage and /opt-out failed with net::ERR_CONNECTION_CLOSED over HTTPS and HTTP 500 from Pingora. 2026-12-14: homepage and /opt-out still unreachable from cloud egress (no connection, HTTP 000). Same failure class as the 2026-12-03 browser run.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "IDTrue",
@@ -942,8 +942,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Homepage and /optout/ failed with net::ERR_CONNECTION_CLOSED over HTTPS and HTTP 500 from Pingora.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Homepage and /optout/ failed with net::ERR_CONNECTION_CLOSED over HTTPS and HTTP 500 from Pingora. 2026-12-14: homepage and /optout/ still unreachable from cloud egress (no connection, HTTP 000). Same failure class as the 2026-12-03 browser run.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "AnyWho",
@@ -1420,8 +1420,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "datacloudoptout.oracle.com and marketing/advertising privacy policy URLs silently redirect to a contracts page hosting only an Oracle Advertising End-of-Life FAQs PDF; no opt-out form remains.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "datacloudoptout.oracle.com and marketing/advertising privacy policy URLs silently redirect to a contracts page hosting only an Oracle Advertising End-of-Life FAQs PDF; no opt-out form remains. 2026-12-14: the opt-out URL still serves the Oracle Data Services contracts page, with the Advertising End-of-Life FAQ content and no opt-out form.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "Data Axle (Infogroup)",
