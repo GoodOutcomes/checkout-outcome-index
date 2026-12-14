@@ -47,7 +47,7 @@ eq(new Set(R.map((r) => r.domain)).size, 50, "domains unique");
 eq(new Set(R.map((r) => r.broker)).size, 50, "broker names unique");
 assert(R.every((r) => JSON.stringify(Object.keys(r)) === JSON.stringify(FIELDS)), "every record has exactly the v1.0 fields in order");
 const RECHECKED_20261206 = new Set(["PeekYou", "BeenVerified", "USPhoneBook", "Radaris"]);
-const RECHECKED_20261214 = new Set(["PublicRecordsNow", "OfficialUSA", "IDTrue", "Oracle Data Cloud (BlueKai)"]);
+const RECHECKED_20261214 = new Set(["PublicRecordsNow", "OfficialUSA", "IDTrue", "Oracle Data Cloud (BlueKai)", "FamilyTreeNow", "CyberBackgroundChecks", "ThatsThem", "ZabaSearch", "PeopleLooker", "NeighborWho", "VoterRecords", "Cocofinder", "PeopleByName", "ZoomInfo"]);
 assert(R.every((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.last_verified_at)), "last_verified_at is YYYY-MM-DD");
 assert(R.filter((r) => RECHECKED_20261206.has(r.broker)).every((r) => r.last_verified_at === "2026-12-06"), "re-checked brokers last_verified_at 2026-12-06");
 assert(R.filter((r) => RECHECKED_20261214.has(r.broker)).every((r) => r.last_verified_at === "2026-12-14"), "cloud-egress re-read brokers last_verified_at 2026-12-14");

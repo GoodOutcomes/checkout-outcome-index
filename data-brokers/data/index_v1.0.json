@@ -492,8 +492,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Passive Cloudflare check cleared, but privacy form rejected the tested state's residency outright as lacking a comprehensive state privacy law with no alternative opt-out path.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Passive Cloudflare check cleared, but privacy form rejected the tested state's residency outright as lacking a comprehensive state privacy law with no alternative opt-out path. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the opt-out form was usable after a Cloudflare check and bot test auto-cleared. It asks for first, middle and last name, email and state, then Next (likely email verification). The submission and the earlier state-residency rejection were not re-tested, so outcome_code is unchanged.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "SearchPeopleFree",
@@ -544,8 +544,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Homepage loaded, but name search returned an immediate Cloudflare hard 403 block before reaching /removal.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Homepage loaded, but name search returned an immediate Cloudflare hard 403 block before reaching /removal. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the removal flow was usable after a Cloudflare check: name, email, captcha and consent, then an emailed link (24 hours) to the full form, with about 3 days processing stated. This differs from the 2026-12-03 blocked_bot_wall outcome. outcome_code is left unchanged because the schema has no needs-re-test state and the form was not submitted; the 2026-12-03 outcome should not be treated as current pending a full re-run.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "ThatsThem",
@@ -573,8 +573,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Passive Cloudflare check cleared and listing was confirmed, but the opt-out form requires a mandatory phone number alongside full address and email.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Passive Cloudflare check cleared and listing was confirmed, but the opt-out form requires a mandatory phone number alongside full address and email. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the opt-out form was usable with no wall. It asks for full name, street, city, state, ZIP, email and phone; about 72 hours processing and a confirmation email are stated. The phone requirement matches the recorded blocked_user_verification outcome.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "ZabaSearch",
@@ -603,8 +603,8 @@
       "recommended_agent_action": "use_umbrella_parent",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /block_records/ URL returns 404, name search redirects into an Intelius paid quiz funnel, and privacy links route to the Intelius/PeopleConnect Privacy Center.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /block_records/ URL returns 404, name search redirects into an Intelius paid quiz funnel, and privacy links route to the Intelius/PeopleConnect Privacy Center. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the recorded route still goes through the Intelius privacy center, which redirects to app.intelius.com/privacy-center/; a public data suppression link was present. Outcome not re-run.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "PeopleLooker",
@@ -632,8 +632,8 @@
       "recommended_agent_action": "use_umbrella_parent",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /f/optout/search returned 404; footer link opens /svc/optout/search/optouts behind Turnstile. Fuzzy search showed no exact same-city match (shared BeenVerified backend).",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /f/optout/search returned 404; footer link opens /svc/optout/search/optouts behind Turnstile. Fuzzy search showed no exact same-city match (shared BeenVerified backend). Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the opt-out search was usable after a Cloudflare check: search for the record by name and state, select it, and confirm by email. Whether a listing matches was not re-tested, so outcome_code is unchanged.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "NeighborWho",
@@ -661,8 +661,8 @@
       "recommended_agent_action": "use_umbrella_parent",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /opt-out returned 404; footer link opens identical /svc/optout/search/optouts portal behind Turnstile with identical fuzzy results to PeopleLooker.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /opt-out returned 404; footer link opens identical /svc/optout/search/optouts portal behind Turnstile with identical fuzzy results to PeopleLooker. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the opt-out search was usable after a Cloudflare check: search for the record by name and state, select it, and confirm by email. Whether a listing matches was not re-tested, so outcome_code is unchanged.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "VoterRecords",
@@ -687,8 +687,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Homepage, /faq, and /faq#remove all returned an immediate Cloudflare hard 403 block on residential IP with no challenge.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Homepage, /faq, and /faq#remove all returned an immediate Cloudflare hard 403 block on residential IP with no challenge. Browser re-check, residential egress, 2026-12-14, page read: a hard Cloudflare block ('Sorry, you have been blocked', IP-level) was shown. Consistent with the recorded blocked_bot_wall outcome.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "SmartBackgroundChecks",
@@ -1026,8 +1026,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Auto-cleared Cloudflare check, then returned a site-wide 'Temporarily unavailable' message across homepage, /privacy, and /remove-my-info.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Auto-cleared Cloudflare check, then returned a site-wide 'Temporarily unavailable' message across homepage, /privacy, and /remove-my-info. Browser re-check, residential egress, 2026-12-14, page read: the site was down: Cloudflare 522, 'currently offline'. Consistent with the recorded error outcome.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "USA-People-Search",
@@ -1082,8 +1082,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Cleared interactive Cloudflare Turnstile on /remove.php, but form requires a directory Record ID while the People Directory returns HTTP 410 'Directory retired', making the form unusable without a phone number.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Cleared interactive Cloudflare Turnstile on /remove.php, but form requires a directory Record ID while the People Directory returns HTTP 410 'Directory retired', making the form unusable without a phone number. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the removal form was reachable after a Cloudflare check and asks for first and last name, email, up to 5 record IDs and a reason, with a notification email. It still depends on record IDs; whether the directory is usable again was not established, so outcome_code is unchanged.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "PublicDataCheck",
@@ -1223,8 +1223,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Clean email-only form behind invisible reCAPTCHA; returns a non-committal confirmation message that only emails if a matching profile exists.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Clean email-only form behind invisible reCAPTCHA; returns a non-committal confirmation message that only emails if a matching profile exists. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the removal form was usable with no wall: email first, then verification. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-14"
     },
     {
       "broker": "Apollo.io",

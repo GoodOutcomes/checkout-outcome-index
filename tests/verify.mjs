@@ -228,9 +228,9 @@ eq(wWal.body.store.account_required_to_submit, false, "worker walgreens.com acco
 const wLowes = await workerJson("/v0.2/check?domain=lowes.com", "2026-11-30");
 eq(wLowes.status, 200, "worker lowes.com status 200");
 eq(wLowes.body.found, true, "worker lowes.com found");
-eq(wLowes.body.store.score, 0, "worker lowes.com score 0");
-eq(wLowes.body.store.guest_checkout_supported, "none", "worker lowes.com guest_checkout_supported none");
-eq(wLowes.body.store.account_required_to_submit, false, "worker lowes.com account_required_to_submit false");
+eq(wLowes.body.store.score, 3, "worker lowes.com score 3 (rescored 2026-12-14)");
+eq(wLowes.body.store.guest_checkout_supported, "partial", "worker lowes.com guest_checkout_supported partial (rescored 2026-12-14)");
+eq(wLowes.body.store.account_required_to_submit, null, "worker lowes.com account_required_to_submit null (rescored 2026-12-14)");
 
 async function workerMcp(body, extra = {}) {
   const res = await handleRequest(
@@ -286,7 +286,7 @@ const mcpLowes = await workerMcp({
   params: { name: "check_checkout", arguments: { domain: "lowes.com" } },
 });
 const mcpLowesPayload = JSON.parse(JSON.parse(await mcpLowes.text()).result.content[0].text);
-eq(mcpLowesPayload.store.score, 0, "mcp check_checkout lowes score 0");
+eq(mcpLowesPayload.store.score, 3, "mcp check_checkout lowes score 3 (rescored 2026-12-14)");
 
 const mcpStores = await workerMcp({
   jsonrpc: "2.0",

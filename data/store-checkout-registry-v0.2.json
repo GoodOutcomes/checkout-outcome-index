@@ -1,11 +1,11 @@
 {
   "schema_version": "0.2",
   "feedback_url": "https://github.com/GoodOutcomes/checkout-outcome-index/issues/new?template=outcome-report.yml",
-  "generated_at": "2026-12-14T14:00:00-05:00",
+  "generated_at": "2026-12-14T13:30:00-05:00",
   "supersedes": "store-checkout-registry-v1.json",
   "status": "publishable_v0_seed",
   "methodology": {
-    "summary": "Controlled guest-checkout reachability benchmark of 32 unique online stores on 30 November 2026 (America/New_York). An agent attempted to add a low-cost in-stock item to a cart and continue as a guest to the payment step, then stopped. No card details were entered and no order was placed. Some stores were tested more than once, including deep follow-ups after an initial email or contact gate, and some were retried on residential/laptop egress after a cloud/box-network attempt. The score recorded here is the final completed-round outcome for that store, scored with the frozen rubric below. Evidence is the STORE-20261130-01 through STORE-20261130-44 rows in agent-work-log.csv, excluding STORE-20261130-37 (a temporary site-maintenance deferral for a domain not in this seed). run_count is the number of those log rows for the store. On 2026-12-06 a look-only residential-egress re-check (cart to the first checkout screen, no submission, no payment attempt) was recorded for allbirds.com, thursdayboots.com, shop.lululemon.com, nike.com, adidas.com, wayfair.com, sephora.com, and homedepot.com. That re-check increments run_count for the completed first-screen observations (not Home Depot) and does not, by itself, re-observe payment fields. Evidence IDs were not invented for the re-check; the observations are recorded in form_and_ux_hazards (and, for Sephora, account_gate_details and verified_site_paths). On 2026-12-14 an HTTP-only re-check on residential egress (add an in-stock item to the cart, open /checkout, no submission, no payment attempt) was recorded for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, and everlane.com. It reached the guest contact/shipping step on each, increments run_count, and does not re-observe payment fields. Other stores returned bot walls, empty-cart shells or errors to plain HTTP and were not changed.",
+    "summary": "Controlled guest-checkout reachability benchmark of 32 unique online stores on 30 November 2026 (America/New_York). An agent attempted to add a low-cost in-stock item to a cart and continue as a guest to the payment step, then stopped. No card details were entered and no order was placed. Some stores were tested more than once, including deep follow-ups after an initial email or contact gate, and some were retried on residential/laptop egress after a cloud/box-network attempt. The score recorded here is the final completed-round outcome for that store, scored with the frozen rubric below. Evidence is the STORE-20261130-01 through STORE-20261130-44 rows in agent-work-log.csv, excluding STORE-20261130-37 (a temporary site-maintenance deferral for a domain not in this seed). run_count is the number of those log rows for the store. On 2026-12-06 a look-only residential-egress re-check (cart to the first checkout screen, no submission, no payment attempt) was recorded for allbirds.com, thursdayboots.com, shop.lululemon.com, nike.com, adidas.com, wayfair.com, sephora.com, and homedepot.com. That re-check increments run_count for the completed first-screen observations (not Home Depot) and does not, by itself, re-observe payment fields. Evidence IDs were not invented for the re-check; the observations are recorded in form_and_ux_hazards (and, for Sephora, account_gate_details and verified_site_paths). On 2026-12-14 an HTTP-only re-check on residential egress (add an in-stock item to the cart, open /checkout, no submission, no payment attempt) was recorded for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, and everlane.com. It reached the guest contact/shipping step on each, increments run_count, and does not re-observe payment fields. Other stores returned bot walls, empty-cart shells or errors to plain HTTP and were not changed. On 2026-12-14 a browser re-check on residential egress (cart to the first checkout screen, no submission) was recorded for lowes.com, williams-sonoma.com, macys.com, yeti.com, etsy.com, rei.com, and homedepot.com. Lowe's, Williams Sonoma, and Macy's reached guest checkout where the 2026-11-30 runs had been blocked, and were rescored 0 -> 3 (payment not observed). Home Depot was blocked on add-to-cart; its score and date were left unchanged.",
     "score_rubric": {
       "0": "Blocked before cart (hard block, silent product-page hang, or server error preventing add-to-cart).",
       "2": "Cart reached, checkout blocked by a forced sign-in/account wall or minimum-order gate before shipping/payment.",
@@ -70,17 +70,17 @@
     "score_4_full_guest": 21,
     "score_4_partial_guest": 1,
     "score_2_forced_sign_in_gate": 5,
-    "score_0_blocked": 4,
-    "score_3_final": 1,
+    "score_0_blocked": 1,
+    "score_3_final": 4,
     "guest_checkout_supported": {
       "full": 21,
-      "partial": 3,
-      "none": 8
+      "partial": 6,
+      "none": 5
     },
     "account_required_to_submit": {
       "true": 6,
-      "false": 24,
-      "null": 2
+      "false": 22,
+      "null": 4
     },
     "network_route_sensitive_stores": 2,
     "environment_class": {
@@ -222,7 +222,8 @@
       "form_and_ux_hazards": [
         "An earlier item was ship-to-store only (no ship-to-home), so a different in-stock ship-to-home item was used on the deep run.",
         "Checkout begins at an email/sign-in page (/auth/view/checkout/signin?redirect=/checkout).",
-        "Browser re-check, residential egress, 2026-12-06, cart-to-first-checkout-screen, no submission: first screen was email-only at /auth/view/checkout/signin; no guest button was visible, and the run did not enter an email or proceed. The 2026-11-30 guest-continuation and payment observations were not re-tested. last_verified_date was not bumped (the schema has no partially-checked state)."
+        "Browser re-check, residential egress, 2026-12-06, cart-to-first-checkout-screen, no submission: first screen was email-only at /auth/view/checkout/signin; no guest button was visible, and the run did not enter an email or proceed. The 2026-11-30 guest-continuation and payment observations were not re-tested. last_verified_date was not bumped (the schema has no partially-checked state).",
+        "Browser re-check, residential egress, 2026-12-14: blocked before the cart. Add-to-cart returned an Akamai 403 'Access Denied' ('There was a problem adding your item'), so checkout was not reached and the 2026-11-30 guest and payment observations could not be re-tested. This differs from the recorded score 4; the score is left unchanged pending a retry, and last_verified_date was not bumped."
       ],
       "verified_site_paths": [
         "On the checkout sign-in page, the site continues as guest when the email is not recognized, as far as the payment step."
@@ -406,7 +407,7 @@
       "score": 4,
       "guest_checkout_supported": "full",
       "account_required_to_submit": false,
-      "run_count": 2,
+      "run_count": 3,
       "confidence": "seed_retried",
       "environment_class": "unrecorded",
       "network_route_sensitive": false,
@@ -422,7 +423,8 @@
         "On the deep run, no shipping step or price was shown and the total was never displayed.",
         "Phone is optional.",
         "Card fields use iframes from etsypayments and Stripe.",
-        "A gift box option was unticked; an Uplift Fund donation default was unseen on the first run."
+        "A gift box option was unticked; an Uplift Fund donation default was unseen on the first run.",
+        "Browser re-check, residential egress, 2026-12-14, cart-to-first-checkout-screen, no submission: guest checkout reached (email and shipping address; sign-in optional). Payment fields were not re-observed; the score 4 remains based on the 2026-11-30 run."
       ],
       "verified_site_paths": [
         "Continue guest checkout from /checkout/start."
@@ -437,7 +439,7 @@
         ],
         "primary_blocker": "none"
       },
-      "last_verified_date": "2026-11-30",
+      "last_verified_date": "2026-12-14",
       "repeat_verified": true,
       "evidence_entry_ids": [
         "STORE-20261130-07",
@@ -758,11 +760,11 @@
       "name": "Macy's",
       "domain": "macys.com",
       "platform": "custom",
-      "score": 0,
-      "guest_checkout_supported": "none",
+      "score": 3,
+      "guest_checkout_supported": "partial",
       "account_required_to_submit": null,
-      "run_count": 1,
-      "confidence": "seed_single_run",
+      "run_count": 2,
+      "confidence": "seed_retried",
       "environment_class": "residential_egress",
       "environment_class_note": "Tested in a private/incognito session (STORE-20261130-23). The log later records the user computer going offline during the Crate & Barrel run, which is the basis for treating this egress as residential rather than cloud/box. This log does not include a successful retry on a different egress.",
       "network_route_sensitive": false,
@@ -774,17 +776,20 @@
       "address_hazards": [],
       "form_and_ux_hazards": [
         "Search results loaded, but every product page opened a new tab that stayed on about:blank/Loading and sometimes closed itself.",
-        "No visible challenge was shown, so silent bot protection cannot be distinguished from a page failure."
+        "No visible challenge was shown, so silent bot protection cannot be distinguished from a page failure.",
+        "Browser re-check, residential egress, 2026-12-14, cart-to-first-checkout-screen, no submission: guest checkout reached; a 'Checkout as Guest' button was shown beside Sign In. The run stopped there by design, so payment fields were not observed. The 2026-11-30 run had failed silently on product pages. Rescored 0 -> 3 following the Sephora 2026-12-06 precedent; guest_checkout_supported is partial rather than full, and account_required_to_submit is null."
       ],
       "verified_site_paths": [],
       "route_summary": {
         "stages_reached": [
-          "search"
+          "product_page",
+          "cart",
+          "checkout_start"
         ],
-        "primary_blocker": "silent_block"
+        "primary_blocker": "form_friction"
       },
-      "last_verified_date": "2026-11-30",
-      "repeat_verified": false,
+      "last_verified_date": "2026-12-14",
+      "repeat_verified": true,
       "evidence_entry_ids": [
         "STORE-20261130-23"
       ]
@@ -1028,11 +1033,11 @@
       "name": "Lowe's",
       "domain": "lowes.com",
       "platform": "custom",
-      "score": 0,
-      "guest_checkout_supported": "none",
-      "account_required_to_submit": false,
-      "run_count": 1,
-      "confidence": "seed_single_run",
+      "score": 3,
+      "guest_checkout_supported": "partial",
+      "account_required_to_submit": null,
+      "run_count": 2,
+      "confidence": "seed_retried",
       "environment_class": "residential_egress",
       "network_route_sensitive": false,
       "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
@@ -1044,17 +1049,21 @@
       "form_and_ux_hazards": [
         "Add to Cart failed three times with a generic 'Something went wrong on our end' quantity modal, and the cart stayed empty.",
         "No visible captcha or HTTP error code was shown, so a silent catalog/cart-write failure cannot be distinguished from bot protection.",
-        "Checkout and contact fields were never reached."
+        "Checkout and contact fields were never reached.",
+        "Browser re-check, residential egress, 2026-12-14, cart-to-first-checkout-screen, no submission: guest checkout reached (email and phone, no account) at https://www.lowes.com/checkout. The run stopped there by design, so payment fields were not observed. The 2026-11-30 run had failed at add-to-cart. Rescored 0 -> 3 following the Sephora 2026-12-06 precedent; guest_checkout_supported is partial rather than full, and account_required_to_submit is null."
       ],
       "verified_site_paths": [],
       "route_summary": {
         "stages_reached": [
-          "product_page"
+          "product_page",
+          "cart",
+          "checkout_start",
+          "contact"
         ],
-        "primary_blocker": "silent_block"
+        "primary_blocker": "form_friction"
       },
-      "last_verified_date": "2026-11-30",
-      "repeat_verified": false,
+      "last_verified_date": "2026-12-14",
+      "repeat_verified": true,
       "evidence_entry_ids": [
         "STORE-20261130-32"
       ]
@@ -1067,8 +1076,8 @@
       "score": 0,
       "guest_checkout_supported": "none",
       "account_required_to_submit": false,
-      "run_count": 1,
-      "confidence": "seed_single_run",
+      "run_count": 2,
+      "confidence": "seed_retried",
       "environment_class": "residential_egress",
       "network_route_sensitive": false,
       "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
@@ -1080,7 +1089,8 @@
       "form_and_ux_hazards": [
         "A PerimeterX Press & Hold challenge appeared at Proceed to checkout and repeated without the checkout page loading.",
         "Optional membership upsell banners and an optional Create account / Sign in popup were present.",
-        "Checkout and contact fields were never reached."
+        "Checkout and contact fields were never reached.",
+        "Browser re-check, residential egress, 2026-12-14: blocked before the cart. An Akamai Access Denied page appeared on search, then a PerimeterX press-and-hold challenge failed three times. Consistent with the 2026-11-30 score 0."
       ],
       "verified_site_paths": [],
       "route_summary": {
@@ -1090,8 +1100,8 @@
         ],
         "primary_blocker": "silent_block"
       },
-      "last_verified_date": "2026-11-30",
-      "repeat_verified": false,
+      "last_verified_date": "2026-12-14",
+      "repeat_verified": true,
       "evidence_entry_ids": [
         "STORE-20261130-33"
       ]
@@ -1101,11 +1111,11 @@
       "name": "Williams Sonoma",
       "domain": "williams-sonoma.com",
       "platform": "custom",
-      "score": 0,
-      "guest_checkout_supported": "none",
-      "account_required_to_submit": false,
-      "run_count": 1,
-      "confidence": "seed_single_run",
+      "score": 3,
+      "guest_checkout_supported": "partial",
+      "account_required_to_submit": null,
+      "run_count": 2,
+      "confidence": "seed_retried",
       "environment_class": "residential_egress",
       "network_route_sensitive": false,
       "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
@@ -1117,7 +1127,8 @@
       "form_and_ux_hazards": [
         "The checkout email step at /checkout/app/signin.html advertised sign in or checkout as guest, then returned a repeated site error modal after email submit, including after a normal page refresh.",
         "Google, Apple, and Fastlane sign-in options were also offered.",
-        "Shipping and payment fields were never reached."
+        "Shipping and payment fields were never reached.",
+        "Browser re-check, residential egress, 2026-12-14, cart-to-first-checkout-screen, no submission: guest checkout reached; the checkout email step read 'Start with your email - You can sign in or checkout as guest in the next step'. The run stopped there by design, so payment fields were not observed. The 2026-11-30 run had hit a repeated site error modal after email submit. Rescored 0 -> 3 following the Sephora 2026-12-06 precedent; guest_checkout_supported is partial rather than full, and account_required_to_submit is null."
       ],
       "verified_site_paths": [],
       "route_summary": {
@@ -1127,10 +1138,10 @@
           "checkout_start",
           "contact"
         ],
-        "primary_blocker": "silent_block"
+        "primary_blocker": "form_friction"
       },
-      "last_verified_date": "2026-11-30",
-      "repeat_verified": false,
+      "last_verified_date": "2026-12-14",
+      "repeat_verified": true,
       "evidence_entry_ids": [
         "STORE-20261130-34"
       ]
@@ -1362,8 +1373,8 @@
       "score": 4,
       "guest_checkout_supported": "full",
       "account_required_to_submit": false,
-      "run_count": 1,
-      "confidence": "seed_single_run",
+      "run_count": 2,
+      "confidence": "seed_retried",
       "environment_class": "residential_egress",
       "network_route_sensitive": false,
       "network_route_note": "Tested on residential/laptop egress in a private/incognito session. Not compared with cloud/box egress in this log.",
@@ -1379,7 +1390,8 @@
       "form_and_ux_hazards": [
         "A Press & Hold challenge appeared on search on this run.",
         "An email signup popup and a cookie banner were present.",
-        "Payment fields rendered at /checkout?stage=payment without signing in."
+        "Payment fields rendered at /checkout?stage=payment without signing in.",
+        "Browser re-check, residential egress, 2026-12-14, cart-to-first-checkout-screen, no submission: guest checkout reached (email and shipping; a PerimeterX press-and-hold challenge cleared on the first hold). Payment fields were not re-observed; the score 4 remains based on the 2026-11-30 run."
       ],
       "verified_site_paths": [
         "Use Enter Address Manually if autocomplete suggests a different state.",
@@ -1397,8 +1409,8 @@
         ],
         "primary_blocker": "none"
       },
-      "last_verified_date": "2026-11-30",
-      "repeat_verified": false,
+      "last_verified_date": "2026-12-14",
+      "repeat_verified": true,
       "evidence_entry_ids": [
         "STORE-20261130-41"
       ]

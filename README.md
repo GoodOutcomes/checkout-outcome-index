@@ -13,9 +13,9 @@ The sections below describe the `checkout` vertical. The `data-brokers` vertical
 
 [![GoodOutcomes/checkout-outcome-index MCP server](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index/badges/score.svg)](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index)
 
-v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers, with a look-only residential-egress re-check of eight stores on 2026-12-06 (cart to the first checkout screen, no submission). It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers, with a look-only residential-egress re-check of eight stores on 2026-12-06 (cart to the first checkout screen, no submission) and 2026-12-14 re-checks on residential egress. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
 
-Scores: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 5 scored 2 (forced sign-in), 1 scored 3 (Sephora: guest path reached the shipping form; payment was not observed on the 2026-12-06 look-only re-check), and 4 scored 0 (blocked or failed before a completed checkout).
+Scores: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 5 scored 2 (forced sign-in), 4 scored 3 (Sephora: guest path reached the shipping form, payment not observed on the 2026-12-06 look-only re-check; Lowe's, Williams Sonoma, and Macy's: guest checkout reached on the 2026-12-14 browser re-check, payment not observed, rescored from 0), and 1 scored 0 (REI: blocked or failed before a completed checkout).
 
 ## Agent instruction
 
@@ -40,7 +40,7 @@ Check this registry first for the domain; if `is_stale` is true (past `stale_aft
 
 Records use `last_verified_date`. Re-verify 7 days after that date (`reverify_after`). Treat as stale 14 days after (`stale_after`). Every live lookup response includes `last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status` (`fresh`, `reverify_due`, or `stale`), and `feedback_url` at the top level. If `is_stale` is true, treat the record as unverified.
 
-As of 2026-12-14, `last_verified_date` is 2026-12-14 for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, and everlane.com (HTTP-only re-check on residential egress: cart to the guest contact/shipping step, payment not observed; `reverify_after` 2026-12-21, `stale_after` 2026-12-28), and is 2026-12-06 for shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 but its date stays 2026-11-30 because the re-check stopped at the email/sign-in screen. All other seed records remain 2026-11-30 (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
+As of 2026-12-14, `last_verified_date` is 2026-12-14 for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, everlane.com, etsy.com, yeti.com, rei.com, lowes.com, williams-sonoma.com, and macys.com (2026-12-14 re-checks on residential egress, stopped at the first checkout screen, no submission; payment not observed; `reverify_after` 2026-12-21, `stale_after` 2026-12-28), and is 2026-12-06 for shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 and 2026-12-14 but its date stays 2026-11-30 because the re-check stopped at the email/sign-in screen. The other 16 seed records remain 2026-11-30 (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
 
 ## verified_site_paths policy
 
