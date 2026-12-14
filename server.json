@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.GoodOutcomes/checkout-outcome-index",
+  "title": "Checkout Outcome Index",
+  "description": "Read-only outcome indexes for agents: guest-checkout reachability and data-broker opt-out outcomes.",
+  "repository": {
+    "url": "https://github.com/GoodOutcomes/checkout-outcome-index",
+    "source": "github"
+  },
+  "websiteUrl": "https://checkout-outcome-index.goodoutcomes.workers.dev",
+  "version": "0.4.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://checkout-outcome-index.goodoutcomes.workers.dev/mcp"
+    }
+  ]
+}
