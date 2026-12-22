@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "vertical": "data-brokers",
   "name": "Data-Broker Opt-Out Outcome Index",
-  "last_updated": "2026-12-14",
+  "last_updated": "2026-12-22",
   "observation_window": "2026-12-03",
   "methodology": "Single-attempt autonomous browser check of each broker's public opt-out flow. Residential egress for all 50 brokers; a 6-broker subsample was also tried from cloud/datacenter egress. Captchas were attempted only in the ordinary interactive way, with no solving services, workarounds or bypasses. The agent stopped at the first field outside the safety boundary. No personal data about any individual is recorded in this dataset.",
   "safety_boundary": {
@@ -63,21 +63,21 @@
     "residential_tested": 50,
     "cloud_subsample_tested": 6,
     "agent_completable": {
-      "count": 15,
-      "pct": 30
+      "count": 16,
+      "pct": 32
     },
     "dead_or_broken": {
-      "count": 11,
-      "pct": 22
+      "count": 10,
+      "pct": 20
     },
     "outcome_counts": {
       "blocked_bot_wall": 6,
       "blocked_captcha": 1,
       "blocked_user_verification": 13,
-      "error": 11,
+      "error": 10,
       "no_listing_ambiguous": 4,
       "submitted": 1,
-      "waiting_user_verification": 14
+      "waiting_user_verification": 15
     },
     "recommended_agent_action_counts": {
       "automate_form": 14,
@@ -91,8 +91,8 @@
       "credit_property": 3,
       "people_search": 36
     },
-    "email_confirmations_observed": 13,
-    "email_confirmation_not_yet_observed": 2,
+    "email_confirmations_observed": 10,
+    "email_confirmation_not_yet_observed": 6,
     "umbrella_parent_cases": 9
   },
   "records": [
@@ -123,8 +123,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Hard 403 on cloud IP; residential cleared reCAPTCHA on 1st try, but submit button greyed out with no confirmation banner and no email arrived within 15 minutes. 2026-12-06: the opt-out landing page returned HTTP 200 from cloud egress; the form was not re-tested.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Hard 403 on cloud IP; residential cleared reCAPTCHA on 1st try, but submit button greyed out with no confirmation banner and no email arrived within 15 minutes. 2026-12-06: the opt-out landing page returned HTTP 200 from cloud egress; the form was not re-tested. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the opt-out page loaded (HTTP 200) with reCAPTCHA. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "TruePeopleSearch",
@@ -151,8 +151,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Cloud IP hit Cloudflare 403 loop; residential reached the removal form and stopped at a 9-tile hCaptcha image puzzle before the email-link step.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Cloud IP hit Cloudflare 403 loop; residential reached the removal form and stopped at a 9-tile hCaptcha image puzzle before the email-link step. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the form loaded with hCaptcha after a Cloudflare check passed. Consistent with the recorded blocked_captcha outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "FastPeopleSearch",
@@ -177,8 +177,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Hard Cloudflare 403 access-denied persisted on both cloud IP and residential egress.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Hard Cloudflare 403 access-denied persisted on both cloud IP and residential egress. Browser pass, residential egress, 2026-12-22, page read: a Cloudflare Security Challenge (HTTP 403) was shown. Consistent with the recorded blocked_bot_wall outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Whitepages",
@@ -191,20 +191,20 @@
       "broker_category": "people_search",
       "cppa_registered": null,
       "search_required": true,
-      "captcha_type": "waf_block",
-      "captcha_difficulty": "hard_block",
-      "cleared_first_attempt": false,
+      "captcha_type": "turnstile",
+      "captcha_difficulty": "auto",
+      "cleared_first_attempt": true,
       "verification_method": "unknown",
       "stated_removal_sla": null,
       "scope_of_removal": "unknown",
       "dark_pattern_tags": [],
       "egress_delta": "cloud_blocked_datadome_403 -> residential_blocked_datadome_403",
-      "outcome_code": "blocked_bot_wall",
-      "recommended_agent_action": "hand_off_to_user",
-      "email_confirmation_observed": null,
+      "outcome_code": "waiting_user_verification",
+      "recommended_agent_action": "automate_form",
+      "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Hard DataDome 403 on search page persisted on both cloud IP and residential egress.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Hard DataDome 403 on search page persisted on both cloud IP and residential egress. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the opt-out page loaded (HTTP 200) and showed Step 1 of 5 of the opt-out form behind Cloudflare Turnstile. The earlier hard DataDome 403 was not seen. Recoded blocked_bot_wall -> waiting_user_verification; recommended_agent_action hand_off_to_user -> automate_form. captcha_type set to turnstile.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "BeenVerified",
@@ -295,8 +295,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": "<1 minute; link expires in 15 minutes",
-      "friction_notes": "Free email-link gate before search covering 4 brands (excludes Classmates.com/User Data); verification email arrived in under 1 minute with a strict 15-minute expiry.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Free email-link gate before search covering 4 brands (excludes Classmates.com/User Data); verification email arrived in under 1 minute with a strict 15-minute expiry. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the Suppression Center email-first form loaded (HTTP 200) with no captcha. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "MyLife",
@@ -325,8 +325,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Documented /ccpa/index.pubview URL returns 404; working form at /privacyrequest is an embedded Jotform requiring Birth Year (YYYY) and reCAPTCHA.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Documented /ccpa/index.pubview URL returns 404; working form at /privacyrequest is an embedded Jotform requiring Birth Year (YYYY) and reCAPTCHA. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the embedded Jotform loaded (HTTP 200) with reCAPTCHA. Consistent with the recorded blocked_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "PeopleFinders",
@@ -339,9 +339,9 @@
       "broker_category": "people_search",
       "cppa_registered": null,
       "search_required": false,
-      "captcha_type": "none",
-      "captcha_difficulty": "none",
-      "cleared_first_attempt": true,
+      "captcha_type": "waf_block",
+      "captcha_difficulty": "hard_block",
+      "cleared_first_attempt": false,
       "verification_method": "email_link",
       "stated_removal_sla": "3 days",
       "scope_of_removal": "sale_opt_out_only",
@@ -351,12 +351,12 @@
         "paid_upsell_cta"
       ],
       "egress_delta": "residential_only_submitted_email_gate",
-      "outcome_code": "waiting_user_verification",
-      "recommended_agent_action": "automate_form",
-      "email_confirmation_observed": true,
+      "outcome_code": "blocked_bot_wall",
+      "recommended_agent_action": "hand_off_to_user",
+      "email_confirmation_observed": null,
       "email_latency_note": "<1 minute; link expires in 24 hours",
-      "friction_notes": "No captcha; email link arrived in under 1 minute (24h expiry) leading to record-match form; page displays a BrandYourself upsell and warns public records may reappear.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "No captcha; email link arrived in under 1 minute (24h expiry) leading to record-match form; page displays a BrandYourself upsell and warns public records may reappear. Browser pass, residential egress, 2026-12-22, page read: a Cloudflare Security Challenge (HTTP 403) was shown and the opt-out form was not reached. Recoded waiting_user_verification -> blocked_bot_wall; recommended_agent_action automate_form -> hand_off_to_user. The 2026-12-03 submission and its email confirmation are historical and are kept in the notes; email_confirmation_observed is null because the current outcome is not a submitted one.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Nuwber",
@@ -381,8 +381,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Cloudflare returned a hard HTTP 403 block on the opt-out URL over residential egress before any form loaded.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Cloudflare returned a hard HTTP 403 block on the opt-out URL over residential egress before any form loaded. Browser pass, residential egress, 2026-12-22, page read: a Cloudflare hard block (HTTP 403, 'Attention Required') was shown. Consistent with the recorded blocked_bot_wall outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "PeekYou",
@@ -464,8 +464,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Both homepage and opt-out URL failed with net::ERR_CONNECTION_CLOSED before any page rendered.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Both homepage and opt-out URL failed with net::ERR_CONNECTION_CLOSED before any page rendered. Browser pass, residential egress, 2026-12-22, page read: ERR_CONNECTION_CLOSED on 3 tries. Consistent with the recorded error outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "FamilyTreeNow",
@@ -506,20 +506,20 @@
       "broker_category": "people_search",
       "cppa_registered": null,
       "search_required": true,
-      "captcha_type": "waf_block",
-      "captcha_difficulty": "hard_block",
-      "cleared_first_attempt": false,
+      "captcha_type": "turnstile",
+      "captcha_difficulty": "auto",
+      "cleared_first_attempt": true,
       "verification_method": "unknown",
       "stated_removal_sla": null,
       "scope_of_removal": "unknown",
       "dark_pattern_tags": [],
       "egress_delta": "residential_only_blocked_403_cloudflare",
-      "outcome_code": "blocked_bot_wall",
-      "recommended_agent_action": "hand_off_to_user",
-      "email_confirmation_observed": null,
+      "outcome_code": "waiting_user_verification",
+      "recommended_agent_action": "automate_form",
+      "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Homepage loaded, but search request returned an immediate Cloudflare hard 403 block with no challenge. 2026-12-14: the /opt-out landing page loaded (HTTP 200, name/phone/address search form) from cloud egress; the 2026-12-03 hard 403 was on the search request. Search and removal flow not re-tested.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Homepage loaded, but search request returned an immediate Cloudflare hard 403 block with no challenge. 2026-12-14: the /opt-out landing page loaded (HTTP 200, name/phone/address search form) from cloud egress; the 2026-12-03 hard 403 was on the search request. Search and removal flow not re-tested. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the opt-out email/name form was visible (HTTP 200) behind Cloudflare Turnstile. The earlier hard 403 was not seen. Recoded blocked_bot_wall -> waiting_user_verification; recommended_agent_action hand_off_to_user -> automate_form. captcha_type set to turnstile.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "CyberBackgroundChecks",
@@ -532,20 +532,20 @@
       "broker_category": "people_search",
       "cppa_registered": null,
       "search_required": true,
-      "captcha_type": "waf_block",
-      "captcha_difficulty": "hard_block",
-      "cleared_first_attempt": false,
+      "captcha_type": "turnstile",
+      "captcha_difficulty": "auto",
+      "cleared_first_attempt": true,
       "verification_method": "unknown",
       "stated_removal_sla": null,
       "scope_of_removal": "unknown",
       "dark_pattern_tags": [],
       "egress_delta": "residential_only_blocked_403_cloudflare",
-      "outcome_code": "blocked_bot_wall",
-      "recommended_agent_action": "hand_off_to_user",
-      "email_confirmation_observed": null,
+      "outcome_code": "waiting_user_verification",
+      "recommended_agent_action": "automate_form",
+      "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Homepage loaded, but name search returned an immediate Cloudflare hard 403 block before reaching /removal. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the removal flow was usable after a Cloudflare check: name, email, captcha and consent, then an emailed link (24 hours) to the full form, with about 3 days processing stated. This differs from the 2026-12-03 blocked_bot_wall outcome. outcome_code is left unchanged because the schema has no needs-re-test state and the form was not submitted; the 2026-12-03 outcome should not be treated as current pending a full re-run.",
-      "last_verified_at": "2026-12-14"
+      "friction_notes": "Homepage loaded, but name search returned an immediate Cloudflare hard 403 block before reaching /removal. Browser re-check, residential egress, 2026-12-14, form reached but not submitted: the removal flow was usable after a Cloudflare check: name, email, captcha and consent, then an emailed link (24 hours) to the full form, with about 3 days processing stated. This differs from the 2026-12-03 blocked_bot_wall outcome. outcome_code is left unchanged because the schema has no needs-re-test state and the form was not submitted; the 2026-12-03 outcome should not be treated as current pending a full re-run. Browser pass, residential egress, 2026-12-22, form reached but not submitted: a Cloudflare interstitial passed automatically and the opt-out removal form loaded cleanly behind Turnstile. The earlier hard 403 was not seen. Recoded blocked_bot_wall -> waiting_user_verification; recommended_agent_action hand_off_to_user -> automate_form. captcha_type set to turnstile.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "ThatsThem",
@@ -701,8 +701,8 @@
       "broker_category": "people_search",
       "cppa_registered": null,
       "search_required": false,
-      "captcha_type": "recaptcha",
-      "captcha_difficulty": "interactive",
+      "captcha_type": "waf_block",
+      "captcha_difficulty": "hard_block",
       "cleared_first_attempt": false,
       "verification_method": "email_link",
       "stated_removal_sla": "3 days",
@@ -713,12 +713,12 @@
         "ad_overlay_captcha"
       ],
       "egress_delta": "residential_only_submitted_email_pending",
-      "outcome_code": "waiting_user_verification",
-      "recommended_agent_action": "automate_form",
-      "email_confirmation_observed": true,
+      "outcome_code": "blocked_bot_wall",
+      "recommended_agent_action": "hand_off_to_user",
+      "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Direct form without search; an ad banner overlaid the reCAPTCHA v2 checkbox before clearing on retry. Two-step flow sends an email link to complete record matching, with a 300+ site paid removal upsell. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket IDs across both sites confirm a shared compliance backend.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Direct form without search; an ad banner overlaid the reCAPTCHA v2 checkbox before clearing on retry. Two-step flow sends an email link to complete record matching, with a 300+ site paid removal upsell. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket IDs across both sites confirm a shared compliance backend. Browser pass, residential egress, 2026-12-22, page read: the opt-out URL redirected to privacy.smartbackgroundchecks.com/optout, which stayed on a Cloudflare verification check (HTTP 403); the form was not reached. Recoded waiting_user_verification -> blocked_bot_wall; recommended_agent_action automate_form -> hand_off_to_user. The 2026-12-03 submission and its email confirmation are historical and are kept in the notes; email_confirmation_observed is null because the current outcome is not a submitted one.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "AdvancedBackgroundChecks",
@@ -746,8 +746,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Legacy /removal returned 404; footer Do Not Sell link led to /opt-out direct form with invisible reCAPTCHA v3. Submitted cleanly; page frames opt-out as a temporary courtesy needing periodic refresh. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket IDs across both sites confirm a shared compliance backend.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /removal returned 404; footer Do Not Sell link led to /opt-out direct form with invisible reCAPTCHA v3. Submitted cleanly; page frames opt-out as a temporary courtesy needing periodic refresh. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket IDs across both sites confirm a shared compliance backend. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the opt-out page loaded (HTTP 200) with reCAPTCHA. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "411.com",
@@ -775,8 +775,8 @@
       "recommended_agent_action": "use_umbrella_parent",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Owned by Whitepages Inc.; requires grabbing a profile URL first, but search behind a Terms checkbox reported 2 people in the searched city while rendering no result cards.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Owned by Whitepages Inc.; requires grabbing a profile URL first, but search behind a Terms checkbox reported 2 people in the searched city while rendering no result cards. Browser pass, residential egress, 2026-12-22, page read: an info page only, with no form. Consistent with the recorded no_listing_ambiguous outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "PublicRecordsNow",
@@ -818,9 +818,9 @@
       "broker_category": "people_search",
       "cppa_registered": null,
       "search_required": false,
-      "captcha_type": "none",
-      "captcha_difficulty": "none",
-      "cleared_first_attempt": true,
+      "captcha_type": "waf_block",
+      "captcha_difficulty": "hard_block",
+      "cleared_first_attempt": false,
       "verification_method": "email_link",
       "stated_removal_sla": null,
       "scope_of_removal": "network_suppression",
@@ -828,12 +828,12 @@
         "multi_step_redirect"
       ],
       "egress_delta": "residential_only_submitted_email_pending",
-      "outcome_code": "waiting_user_verification",
-      "recommended_agent_action": "automate_form",
-      "email_confirmation_observed": true,
+      "outcome_code": "blocked_bot_wall",
+      "recommended_agent_action": "hand_off_to_user",
+      "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Email-first Suppression Center covering CheckPeople-owned sites with no captcha; consent checkbox is hidden from accessibility trees so label click is required. Confirmation email arrived in under 1 minute (24-hour expiry), routing to a post-email /opt-out/dob/ step.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Email-first Suppression Center covering CheckPeople-owned sites with no captcha; consent checkbox is hidden from accessibility trees so label click is required. Confirmation email arrived in under 1 minute (24-hour expiry), routing to a post-email /opt-out/dob/ step. Browser pass, residential egress, 2026-12-22, page read: a Cloudflare hard block (HTTP 403, 'Sorry, you have been blocked') was shown and the form was not reached. Recoded waiting_user_verification -> blocked_bot_wall; recommended_agent_action automate_form -> hand_off_to_user. The 2026-12-03 submission and its email confirmation are historical and are kept in the notes; email_confirmation_observed is null because the current outcome is not a submitted one.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "PrivateEye",
@@ -861,8 +861,8 @@
       "recommended_agent_action": "skip_dead",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Matches PublicRecordsNow stub template: /opt-out, /removal, and /privacy-rights all return 404, and the footer Privacy Policy links to #. 2026-12-14 HTTP look (residential egress): /opt-out, /removal and /privacy-rights now return 200 with the homepage template (identical size, no removal form) instead of a 404; still no opt-out path. outcome_code is unchanged and last_verified_at is not moved.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Matches PublicRecordsNow stub template: /opt-out, /removal, and /privacy-rights all return 404, and the footer Privacy Policy links to #. 2026-12-14 HTTP look (residential egress): /opt-out, /removal and /privacy-rights now return 200 with the homepage template (identical size, no removal form) instead of a 404; still no opt-out path. outcome_code is unchanged and last_verified_at is not moved. Browser pass, residential egress, 2026-12-22, page read: a soft 404 ('404 Page Not Found') was shown; still no opt-out path. Consistent with the recorded error outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "FastBackgroundCheck",
@@ -890,8 +890,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Direct name+email form behind auto-clearing Turnstile; ad overlays hijacked checkbox clicks into external ad tabs before a clean tab succeeded. Two-step flow emails a 24-hour link. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket ID confirms the same shared compliance backend as SmartBackgroundChecks and AdvancedBackgroundChecks.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Direct name+email form behind auto-clearing Turnstile; ad overlays hijacked checkbox clicks into external ad tabs before a clean tab succeeded. Two-step flow emails a 24-hour link. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket ID confirms the same shared compliance backend as SmartBackgroundChecks and AdvancedBackgroundChecks. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the Opt-Out Request Start form was visible (HTTP 200) with Turnstile. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "OfficialUSA",
@@ -971,8 +971,8 @@
       "recommended_agent_action": "use_umbrella_parent",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "AnyWho has no direct opt-out link; footer Privacy Policy redirects to Spokeo, requiring finding and pasting the Spokeo profile URL into spokeo.com/optout behind an interactive reCAPTCHA v2. Spokeo confirmation email arrived in under 1 minute.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "AnyWho has no direct opt-out link; footer Privacy Policy redirects to Spokeo, requiring finding and pasting the Spokeo profile URL into spokeo.com/optout behind an interactive reCAPTCHA v2. Spokeo confirmation email arrived in under 1 minute. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the opt-out page loaded cleanly (reCAPTCHA recorded in the code). Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "SearchQuarry",
@@ -1000,8 +1000,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /remove-my-info/ returns 404; /privacy-choices/ states it no longer sells memberships and deflects all opt-outs to TruthFinder and BeenVerified.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /remove-my-info/ returns 404; /privacy-choices/ states it no longer sells memberships and deflects all opt-outs to TruthFinder and BeenVerified. Browser pass, residential egress, 2026-12-22, page read: the privacy-choices page offered only an ad toggle. blocked_user_verification is kept because no identity verification was submitted and a changed removal URL was not verified.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Cocofinder",
@@ -1054,8 +1054,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Legacy /manage redirected to /removal; direct name+email form auto-cleared Cloudflare and emailed a 24-hour link to complete the second-stage removal form. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket ID confirms the same shared compliance backend as SmartBackgroundChecks, AdvancedBackgroundChecks, and FastBackgroundCheck.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /manage redirected to /removal; direct name+email form auto-cleared Cloudflare and emailed a 24-hour link to complete the second-stage removal form. Confirmation email arrived in under 1 minute (24-hour expiry); sequential ticket ID confirms the same shared compliance backend as SmartBackgroundChecks, AdvancedBackgroundChecks, and FastBackgroundCheck. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the email and name form was visible with Turnstile. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "PeopleByName",
@@ -1111,8 +1111,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /opt-out returns 404; footer link leads to a self-hosted privacy form that requires Age (18-105) plus full name, city, state, and ZIP.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /opt-out returns 404; footer link leads to a self-hosted privacy form that requires Age (18-105) plus full name, city, state, and ZIP. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the form was visible with Turnstile. blocked_user_verification is kept because nothing was submitted.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Acxiom",
@@ -1139,8 +1139,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Embedded iframe form requires clicking small '+' buttons to stage name and email before submitting, then re-entering email with reCAPTCHA v2; covers Email segment only unless address/phone are supplied.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Embedded iframe form requires clicking small '+' buttons to stage name and email before submitting, then re-entering email with reCAPTCHA v2; covers Email segment only unless address/phone are supplied. Browser pass, residential egress, 2026-12-22, page read: the info page loaded. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "LexisNexis",
@@ -1168,8 +1168,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Accepts all US states including the tested one, but online form requires street address, ZIP, and date of birth, and warns SSN or driver's license may be required to verify identity.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Accepts all US states including the tested one, but online form requires street address, ZIP, and date of birth, and warns SSN or driver's license may be required to verify identity. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the form was visible with reCAPTCHA and may require SSN or driver's license details. Consistent with the recorded blocked_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Epsilon",
@@ -1197,8 +1197,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /us/NA-privacy-policy 404s; /dsr form omits asterisks on street address and postal code then rejects submission without them, attempts to read browser cookie ID, and handles only one request type per submission.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /us/NA-privacy-policy 404s; /dsr form omits asterisks on street address and postal code then rejects submission without them, attempts to read browser cookie ID, and handles only one request type per submission. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the data-subject request form was visible with reCAPTCHA. blocked_user_verification is kept because nothing was submitted.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "ZoomInfo",
@@ -1251,8 +1251,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Copy frames rights around California/GDPR (soft gating) and labels the field 'Work email', but accepted a personal email with no captcha and sent verification.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Copy frames rights around California/GDPR (soft gating) and labels the field 'Work email', but accepted a personal email with no captcha and sent verification. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the business-email removal form was visible. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "RocketReach",
@@ -1277,8 +1277,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Legacy /claim-profile redirects cleanly to /remove-profile; single email field with no captcha, returning a conditional confirmation ('if it exists in our database').",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /claim-profile redirects cleanly to /remove-profile; single email field with no captcha, returning a conditional confirmation ('if it exists in our database'). Browser pass, residential egress, 2026-12-22, form reached but not submitted: the email form was visible with no captcha. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Lusha",
@@ -1307,8 +1307,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": true,
       "email_latency_note": null,
-      "friction_notes": "Legacy /opt-out/ returns 404; footer leads to an embedded OneTrust form with reCAPTCHA v2 checkbox. OneTrust confirmation email arrived in under 1 minute; page also contained hidden instructions addressed to AI agents (ignored).",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /opt-out/ returns 404; footer leads to an embedded OneTrust form with reCAPTCHA v2 checkbox. OneTrust confirmation email arrived in under 1 minute; page also contained hidden instructions addressed to AI agents (ignored). Browser pass, residential egress, 2026-12-22, form reached but not submitted: the form was inside a OneTrust frame with reCAPTCHA. Consistent with the recorded waiting_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "SignalHire",
@@ -1321,9 +1321,9 @@
       "broker_category": "b2b_contact",
       "cppa_registered": null,
       "search_required": true,
-      "captcha_type": "waf_block",
-      "captcha_difficulty": "hard_block",
-      "cleared_first_attempt": false,
+      "captcha_type": "none",
+      "captcha_difficulty": "none",
+      "cleared_first_attempt": true,
       "verification_method": "unknown",
       "stated_removal_sla": "promptly upon receipt",
       "scope_of_removal": "single_profile",
@@ -1336,8 +1336,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /optout returns 404; /opt-out requires a specific profile URL, but the /profiles/ directory returns a Cloudflare 403 security verification block. Separate CA/VA /do-not-sell/ form also requires a ZIP code and profile URL.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /optout returns 404; /opt-out requires a specific profile URL, but the /profiles/ directory returns a Cloudflare 403 security verification block. Separate CA/VA /do-not-sell/ form also requires a ZIP code and profile URL. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the opt-out form loaded cleanly and no WAF block was seen on the residential IP. captcha_type changed from waf_block to none. blocked_user_verification is kept because the form asks for details outside the agent boundary and nothing was submitted.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Hunter.io",
@@ -1350,20 +1350,20 @@
       "broker_category": "b2b_contact",
       "cppa_registered": null,
       "search_required": false,
-      "captcha_type": "none",
-      "captcha_difficulty": "none",
+      "captcha_type": "turnstile",
+      "captcha_difficulty": "auto",
       "cleared_first_attempt": true,
       "verification_method": "unknown",
       "stated_removal_sla": "immediately once claimed",
       "scope_of_removal": "single_profile",
       "dark_pattern_tags": [],
       "egress_delta": "residential_only_webmail_rejected",
-      "outcome_code": "error",
+      "outcome_code": "waiting_user_verification",
       "recommended_agent_action": "hand_off_to_user",
-      "email_confirmation_observed": null,
+      "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Claim form takes an email only with no captcha, but rejects consumer webmail addresses outright (Webmail email addresses cannot be claimed); only corporate/domain emails can use the self-serve claim flow.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Claim form takes an email only with no captcha, but rejects consumer webmail addresses outright (Webmail email addresses cannot be claimed); only corporate/domain emails can use the self-serve claim flow. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the claim-email form loaded cleanly with Turnstile; the earlier error state was not seen. Recoded error -> waiting_user_verification. recommended_agent_action stays hand_off_to_user because the 2026-12-03 run found consumer webmail addresses rejected, and whether that restriction still applies was not re-tested.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "LiveRamp",
@@ -1391,8 +1391,8 @@
       "recommended_agent_action": "automate_form",
       "email_confirmation_observed": false,
       "email_latency_note": null,
-      "friction_notes": "Legacy yourprivacychoices.liveramp.com and privacyportal.liveramp.com return ERR_CONNECTION_CLOSED; /opt_out/ redirects through /privacy to a TrustArc form with a clipped/distorted numeric image captcha that took multiple attempts to clear.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy yourprivacychoices.liveramp.com and privacyportal.liveramp.com return ERR_CONNECTION_CLOSED; /opt_out/ redirects through /privacy to a TrustArc form with a clipped/distorted numeric image captcha that took multiple attempts to clear. Browser pass, residential egress, 2026-12-22, page read, nothing submitted: the TrustArc form still loaded cleanly with reCAPTCHA. The earlier submission stands; outcome_code stays submitted.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Oracle Data Cloud (BlueKai)",
@@ -1449,8 +1449,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /do-not-sell-my-data/ redirects to a general privacy rights form that requires a full street address block (street, city, state) before submission.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /do-not-sell-my-data/ redirects to a general privacy rights form that requires a full street address block (street, city, state) before submission. Browser pass, residential egress, 2026-12-22, form reached but not submitted: the privacy rights form loaded with Turnstile. Consistent with the recorded blocked_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "Experian Marketing Services",
@@ -1480,8 +1480,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy /privacy/your-privacy-choices and /privacy/opting-out return 404; footer leads to consumerprivacy.experian.com, which accepts the tested state but requires full street address, ZIP, and phone number (with optional SSN/DOB fields) on the /auth step. Affiliate Tapad requires a separate portal at crportal.tapad.com.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy /privacy/your-privacy-choices and /privacy/opting-out return 404; footer leads to consumerprivacy.experian.com, which accepts the tested state but requires full street address, ZIP, and phone number (with optional SSN/DOB fields) on the /auth step. Affiliate Tapad requires a separate portal at crportal.tapad.com. Browser pass, residential egress, 2026-12-22, page read: the landing page loaded; the identity step was not checked. Consistent with the recorded blocked_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     },
     {
       "broker": "CoreLogic (Cotality)",
@@ -1510,8 +1510,8 @@
       "recommended_agent_action": "hand_off_to_user",
       "email_confirmation_observed": null,
       "email_latency_note": null,
-      "friction_notes": "Legacy corelogic.com/privacy-center/ redirects to cotality.com/not-found (404); footer Your Privacy Choices opens only a OneTrust cookie banner, while the real Ketch-powered Online Privacy Portal modal is buried inside /legal/privacy-policy and requires street address and ZIP.",
-      "last_verified_at": "2026-12-03"
+      "friction_notes": "Legacy corelogic.com/privacy-center/ redirects to cotality.com/not-found (404); footer Your Privacy Choices opens only a OneTrust cookie banner, while the real Ketch-powered Online Privacy Portal modal is buried inside /legal/privacy-policy and requires street address and ZIP. Browser pass, residential egress, 2026-12-22, page read: the privacy policy text page loaded, with the rights link inside the policy. Consistent with the recorded blocked_user_verification outcome.",
+      "last_verified_at": "2026-12-22"
     }
   ]
 }

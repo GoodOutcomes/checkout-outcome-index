@@ -5,7 +5,7 @@ Agent-callable outcome indexes: narrow scope, explicit outcomes, observation dat
 | Vertical | What it is | Folder / docs | MCP tools |
 |---|---|---|---|
 | `checkout` | 32 US retailers: can an agent reach payment as a guest? (2026-11-30 seed) | this README, [`data/`](data/) | `check_checkout`, `list_stores` |
-| `data-brokers` | 50 US data brokers: can an agent complete the opt-out? 30% agent-completable, 22% dead or broken (2026-12-03 seed, Radaris recoded 2026-12-06) | [`data-brokers/`](data-brokers/README.md), [agent usage](data-brokers/AGENT_USAGE.md) | `check_data_broker`, `list_data_brokers` |
+| `data-brokers` | 50 US data brokers: can an agent complete the opt-out? 32% agent-completable, 20% dead or broken (2026-12-03 seed, Radaris recoded 2026-12-06, 33 brokers re-checked 2026-12-22) | [`data-brokers/`](data-brokers/README.md), [agent usage](data-brokers/AGENT_USAGE.md) | `check_data_broker`, `list_data_brokers` |
 
 The sections below describe the `checkout` vertical. The `data-brokers` vertical, including its explicit agent safety boundary, is documented in [data-brokers/README.md](data-brokers/README.md).
 
@@ -13,9 +13,9 @@ The sections below describe the `checkout` vertical. The `data-brokers` vertical
 
 [![GoodOutcomes/checkout-outcome-index MCP server](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index/badges/score.svg)](https://glama.ai/mcp/servers/GoodOutcomes/checkout-outcome-index)
 
-v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers, with a look-only residential-egress re-check of eight stores on 2026-12-06 (cart to the first checkout screen, no submission) and 2026-12-14 re-checks on residential egress. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
+v0 seed: a single-day (2026-11-30) controlled guest-checkout reachability benchmark of 32 US retailers, with a look-only residential-egress re-check of eight stores on 2026-12-06 (cart to the first checkout screen, no submission), 2026-12-14 re-checks on residential egress, and a 2026-12-22 residential browser pass of 16 stores. It is not a complete catalog of stores, and it does not yet run on an ongoing re-verification cadence.
 
-Scores: 22 stores scored 4 (21 full guest checkout, 1 partial — Home Depot), 5 scored 2 (forced sign-in), 4 scored 3 (Sephora: guest path reached the shipping form, payment not observed on the 2026-12-06 look-only re-check; Lowe's, Williams Sonoma, and Macy's: guest checkout reached on the 2026-12-14 browser re-check, payment not observed, rescored from 0), and 1 scored 0 (REI: blocked or failed before a completed checkout).
+Scores: 15 stores scored 4 (14 full guest checkout, 1 partial — Home Depot), 4 scored 2 (forced sign-in), 10 scored 3 (Sephora: guest path reached the shipping form, payment not observed on the 2026-12-06 look-only re-check; Lowe's, Williams Sonoma, and Macy's: guest checkout reached on the 2026-12-14 browser re-check, payment not observed, rescored from 0; Gap: 'Continue as a Guest' offered on the 2026-12-22 residential browser pass, rescored from 2; Chewy, Crate & Barrel, Staples, CVS, and Walgreens: guest checkout reached on the 2026-12-22 pass with payment fields locked until contact or shipping, rescored from 4), and 3 scored 0 (REI: blocked or failed before a completed checkout; Ulta: hard block page, and Best Buy: product pages failed, both on the 2026-12-22 residential browser pass, rescored from 4).
 
 ## Agent instruction
 
@@ -30,7 +30,7 @@ Check this registry first for the domain; if `is_stale` is true (past `stale_aft
 
 ## Guest checkout, run count, and environment
 
-- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order; also used when a guest option was offered and payment was not reached — Gap returned the shopper to sign-in; Sephora's 2026-12-06 look-only re-check reached the shipping form and stopped, so `full` is not claimed), or `none` (forced sign-in before checkout, or checkout was never reached).
+- `guest_checkout_supported`: `full` (payment reached, account creation not required to submit), `partial` (payment fields rendered without signing in first, but account creation is required to place the order; also used when a guest option was offered and payment was not reached — Gap returned the shopper to sign-in on 2026-11-30 but offered 'Continue as a Guest' on 2026-12-22; Sephora's 2026-12-06 look-only re-check reached the shipping form and stopped, so `full` is not claimed), or `none` (forced sign-in before checkout, or checkout was never reached).
 - `account_required_to_submit`: `true`, `false`, or `null` when unknown or checkout was never reached.
 - `run_count`: number of controlled runs recorded for that store, including the 2026-11-30 log and later dated re-checks noted on the record.
 - `confidence`: `seed_single_run` when `run_count` is 1; `seed_retried` when `run_count` is greater than 1. A 2026-12-06 look-only re-check increments `run_count` but does not, by itself, re-observe payment fields.
@@ -40,7 +40,7 @@ Check this registry first for the domain; if `is_stale` is true (past `stale_aft
 
 Records use `last_verified_date`. Re-verify 7 days after that date (`reverify_after`). Treat as stale 14 days after (`stale_after`). Every live lookup response includes `last_verified_date`, `reverify_after`, `stale_after`, `is_stale`, `freshness_status` (`fresh`, `reverify_due`, or `stale`), and `feedback_url` at the top level. If `is_stale` is true, treat the record as unverified.
 
-As of 2026-12-14, `last_verified_date` is 2026-12-14 for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, everlane.com, etsy.com, yeti.com, rei.com, lowes.com, williams-sonoma.com, and macys.com (2026-12-14 re-checks on residential egress, stopped at the first checkout screen, no submission; payment not observed; `reverify_after` 2026-12-21, `stale_after` 2026-12-28), and is 2026-12-06 for shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 and 2026-12-14 but its date stays 2026-11-30 because the re-check stopped at the email/sign-in screen. The other 16 seed records remain 2026-11-30 (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
+As of 2026-12-22, `last_verified_date` is 2026-12-22 for quince.com, nordstrom.com, bombas.com, brooklinen.com, target.com, amazon.com, gap.com, chewy.com, crateandbarrel.com, staples.com, cvs.com, walgreens.com, ulta.com, and bestbuy.com (2026-12-22 residential browser pass, no submission, no payment attempt; `reverify_after` 2026-12-29, `stale_after` 2027-01-05). It is 2026-12-14 for allbirds.com, thursdayboots.com, mariposa.com, getnoosh.com, everlane.com, etsy.com, yeti.com, rei.com, lowes.com, williams-sonoma.com, and macys.com (2026-12-14 re-checks on residential egress, stopped at the first checkout screen, no submission; payment not observed; `reverify_after` 2026-12-21, `stale_after` 2026-12-28), and is 2026-12-06 for shop.lululemon.com, nike.com, adidas.com, wayfair.com, and sephora.com (`reverify_after` 2026-12-13, `stale_after` 2026-12-20). Home Depot was observed on 2026-12-06 and 2026-12-14, and hit a server error (TMX_ERR_016) at the checkout email step on 2026-12-22, so its date stays 2026-11-30. Walmart was not tested on 2026-12-22 because the browser was already signed in, so its date stays 2026-11-30. (`reverify_after` 2026-12-07, `stale_after` 2026-12-14, UTC dates).
 
 ## verified_site_paths policy
 

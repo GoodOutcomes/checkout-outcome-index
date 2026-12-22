@@ -32,9 +32,9 @@ eq(quince.domain, "quince.com", "quince.com normalized www + case");
 eq(quince.store.score, 4, "quince.com score 4");
 eq(quince.is_stale, false, "quince.com is_stale false on 2026-11-30");
 eq(quince.freshness_status, "fresh", "quince.com freshness_status fresh on 2026-11-30");
-eq(quince.last_verified_date, "2026-11-30", "quince.com last_verified_date");
-eq(quince.reverify_after, "2026-12-07", "quince.com reverify_after");
-eq(quince.stale_after, "2026-12-14", "quince.com stale_after");
+eq(quince.last_verified_date, "2026-12-22", "quince.com last_verified_date (2026-12-22 residential pass)");
+eq(quince.reverify_after, "2026-12-29", "quince.com reverify_after");
+eq(quince.stale_after, "2027-01-05", "quince.com stale_after");
 assert(String(quince.feedback_url).includes("outcome-report.yml"), "quince.com feedback_url");
 
 const hd = checkDomain(registry, "homedepot.com", "2026-11-30");
@@ -50,17 +50,17 @@ eq(missing.domain, "example.com", "example.com domain");
 assert("is_stale" in missing && "freshness_status" in missing && "feedback_url" in missing, "example.com has freshness fields");
 eq(missing.last_verified_date, "2026-11-30", "example.com still surfaces seed last_verified_date");
 
-const stale = checkDomain(registry, "quince.com", "2026-12-15");
-eq(stale.is_stale, true, "quince.com is_stale true on 2026-12-15");
-eq(stale.freshness_status, "stale", "quince.com freshness_status stale on 2026-12-15");
+const stale = checkDomain(registry, "quince.com", "2027-01-06");
+eq(stale.is_stale, true, "quince.com is_stale true on 2027-01-06");
+eq(stale.freshness_status, "stale", "quince.com freshness_status stale on 2027-01-06");
 eq(stale.found, true, "stale record is still found");
 
-const due = checkDomain(registry, "quince.com", "2026-12-07");
-eq(due.is_stale, false, "reverify_due is not stale on 2026-12-07");
-eq(due.freshness_status, "reverify_due", "freshness_status reverify_due on 2026-12-07");
-const dueLast = checkDomain(registry, "quince.com", "2026-12-14");
-eq(dueLast.freshness_status, "reverify_due", "freshness_status reverify_due on 2026-12-14");
-eq(dueLast.is_stale, false, "is_stale false on 2026-12-14");
+const due = checkDomain(registry, "quince.com", "2026-12-29");
+eq(due.is_stale, false, "reverify_due is not stale on 2026-12-29");
+eq(due.freshness_status, "reverify_due", "freshness_status reverify_due on 2026-12-29");
+const dueLast = checkDomain(registry, "quince.com", "2027-01-05");
+eq(dueLast.freshness_status, "reverify_due", "freshness_status reverify_due on 2027-01-05");
+eq(dueLast.is_stale, false, "is_stale false on 2027-01-05");
 
 const wrapped = wrapRegistry(registry, "2026-11-30");
 eq(wrapped.is_stale, false, "registry wrap is_stale false");
@@ -91,12 +91,12 @@ const missJson = JSON.parse(cliMiss.stdout);
 eq(missJson.found, false, "CLI example.com not found");
 eq(missJson.message, "not in seed", "CLI not in seed");
 
-const cliStale = spawnSync(process.execPath, [join(root, "mcp/check-store.mjs"), "quince.com", "--date", "2026-12-15"], {
+const cliStale = spawnSync(process.execPath, [join(root, "mcp/check-store.mjs"), "quince.com", "--date", "2027-01-06"], {
   encoding: "utf8",
 });
 const staleJson = JSON.parse(cliStale.stdout);
-eq(staleJson.is_stale, true, "CLI is_stale true on 2026-12-15");
-eq(staleJson.freshness_status, "stale", "CLI freshness_status stale on 2026-12-15");
+eq(staleJson.is_stale, true, "CLI is_stale true on 2027-01-06");
+eq(staleJson.freshness_status, "stale", "CLI freshness_status stale on 2027-01-06");
 
 async function workerJson(path, nowDate) {
   const res = await handleRequest(new Request("https://checkout-outcome-index.goodoutcomes.workers.dev" + path), {
@@ -122,9 +122,9 @@ eq(wMiss.body.found, false, "worker example.com found false");
 eq(wMiss.body.message, "not in seed", "worker not in seed");
 assert("is_stale" in wMiss.body && "feedback_url" in wMiss.body, "worker miss has freshness + feedback_url");
 
-const wStale = await workerJson("/v0.2/check?domain=quince.com", "2026-12-15");
-eq(wStale.body.is_stale, true, "worker is_stale true on 2026-12-15");
-eq(wStale.body.freshness_status, "stale", "worker freshness_status stale on 2026-12-15");
+const wStale = await workerJson("/v0.2/check?domain=quince.com", "2027-01-06");
+eq(wStale.body.is_stale, true, "worker is_stale true on 2027-01-06");
+eq(wStale.body.freshness_status, "stale", "worker freshness_status stale on 2027-01-06");
 
 const wReg = await workerJson("/v0.2/registry.json", "2026-11-30");
 eq(wReg.body.freshness_status, "fresh", "worker registry freshness_status fresh");
@@ -221,9 +221,9 @@ assert(unboundBody.by_domain && Object.keys(unboundBody.by_domain).length === 0,
 const wWal = await workerJson("/v0.2/check?domain=walgreens.com", "2026-11-30");
 eq(wWal.status, 200, "worker walgreens.com status 200");
 eq(wWal.body.found, true, "worker walgreens.com found");
-eq(wWal.body.store.score, 4, "worker walgreens.com score 4");
-eq(wWal.body.store.guest_checkout_supported, "full", "worker walgreens.com full guest");
-eq(wWal.body.store.account_required_to_submit, false, "worker walgreens.com account_required_to_submit false");
+eq(wWal.body.store.score, 3, "worker walgreens.com score 3 (rescored 2026-12-22)");
+eq(wWal.body.store.guest_checkout_supported, "partial", "worker walgreens.com guest_checkout_supported partial (rescored 2026-12-22)");
+eq(wWal.body.store.account_required_to_submit, null, "worker walgreens.com account_required_to_submit null (rescored 2026-12-22)");
 
 const wLowes = await workerJson("/v0.2/check?domain=lowes.com", "2026-11-30");
 eq(wLowes.status, 200, "worker lowes.com status 200");
@@ -275,7 +275,7 @@ eq(mcpCheck.status, 200, "mcp check_checkout status 200");
 const mcpCheckBody = JSON.parse(await mcpCheck.text());
 const mcpCheckPayload = JSON.parse(mcpCheckBody.result.content[0].text);
 eq(mcpCheckPayload.found, true, "mcp check_checkout walgreens found");
-eq(mcpCheckPayload.store.score, 4, "mcp check_checkout walgreens score 4");
+eq(mcpCheckPayload.store.score, 3, "mcp check_checkout walgreens score 3 (rescored 2026-12-22)");
 eq(mcpCheckPayload.freshness_status, "fresh", "mcp check_checkout freshness_status fresh");
 assert("reverify_after" in mcpCheckPayload && "stale_after" in mcpCheckPayload, "mcp check_checkout has freshness fields");
 
@@ -307,7 +307,7 @@ const mcpMin = await workerMcp({
   params: { name: "list_stores", arguments: { min_score: 4 } },
 });
 const mcpMinPayload = JSON.parse(JSON.parse(await mcpMin.text()).result.content[0].text);
-eq(mcpMinPayload.count, 22, "mcp list_stores min_score 4 count 22");
+eq(mcpMinPayload.count, 15, "mcp list_stores min_score 4 count 15 (after 2026-12-22 pass)");
 assert(mcpMinPayload.stores.every((s) => s.score >= 4), "mcp list_stores min_score 4 filters");
 
 const mcpKv = createMockKv();

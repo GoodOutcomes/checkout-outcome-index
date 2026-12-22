@@ -4,21 +4,21 @@ Second vertical of the GoodOutcomes outcome indexes, alongside [`checkout`](../R
 
 ## Headline
 
-**Only 30% (15 of 50) of the US data-broker opt-out flows we tested could be completed by an agent without handing over sensitive PII. 22% (11 of 50) were dead, broken or retired.**
+**32% (16 of 50) of the US data-broker opt-out flows we tested could be completed by an agent without handing over sensitive PII. 20% (10 of 50) were dead, broken or retired.**
 
 Each broker's public opt-out flow was attempted once, autonomously, on 2026-12-03:
 
 | outcome_code | Count | Share | Meaning for an agent |
 |---|---:|---:|---|
 | `submitted` | 1 | 2% | Form submitted; no email step observed yet |
-| `waiting_user_verification` | 14 | 28% | Form submitted; broker emailed a link the **user** must click |
+| `waiting_user_verification` | 15 | 30% | Form submitted; broker emailed a link the **user** must click |
 | `blocked_user_verification` | 13 | 26% | Form loaded but asks for address/ZIP, phone, DOB/age, ID, a profile URL, or rejects the tested state |
-| `error` | 11 | 22% | 404s, redirect loops, closed connections, retired portals, site-wide outages, unusable forms |
+| `error` | 10 | 20% | 404s, redirect loops, closed connections, retired portals, site-wide outages, unusable forms |
 | `blocked_bot_wall` | 6 | 12% | Hard WAF block (HTTP 403) even from residential egress |
 | `no_listing_ambiguous` | 4 | 8% | Search reached, but no exact match or no result cards rendered |
 | `blocked_captcha` | 1 | 2% | Image-puzzle captcha stopped the run |
 
-(`submitted` + `waiting_user_verification` = 15 = "agent-completable", 30%. `error` = 11 = "dead or broken", 22%. Radaris was recoded to `error` / `hand_off_to_user` on 2026-12-06 after a residential browser re-check found the opt-out path no longer shows a removal form.)
+(`submitted` + `waiting_user_verification` = 16 = "agent-completable", 32%. `error` = 10 = "dead or broken", 20%. Radaris was recoded to `error` / `hand_off_to_user` on 2026-12-06 after a residential browser re-check found the opt-out path no longer shows a removal form. On the 2026-12-22 residential browser pass of 33 brokers, Whitepages, SearchPeopleFree, and CyberBackgroundChecks were recoded from `blocked_bot_wall` to `waiting_user_verification` and Hunter.io from `error` to `waiting_user_verification` because their opt-out forms loaded cleanly; PeopleFinders, SmartBackgroundChecks, and CheckPeople were recoded from `waiting_user_verification` to `blocked_bot_wall` because a Cloudflare block stopped the run. Nothing was submitted on that pass.)
 
 This is a seed: one attempt per broker, one day, 50 brokers. It is not a complete list of data brokers and not a statement about any broker's legal compliance.
 
@@ -107,13 +107,13 @@ Enums (also in the JSON `enums` block):
 - `outcome_code`: `submitted` | `waiting_user_verification` | `blocked_user_verification` | `blocked_bot_wall` | `blocked_captcha` | `no_listing_ambiguous` | `error`
 - `recommended_agent_action`: `automate_form` | `hand_off_to_user` | `skip_dead` | `use_umbrella_parent`
 - `broker_category`: `people_search` (36) | `b2b_contact` (6) | `commercial_marketing` (5) | `credit_property` (3)
-- `email_confirmation_observed`: `true` (a confirmation email was observed), `false` (form submitted, no email observed yet), `null` (nothing was submitted, so not applicable). 14 true, 2 false (Spokeo, LiveRamp), 34 null.
+- `email_confirmation_observed`: `true` (a confirmation email was observed), `false` (form submitted, no email observed yet), `null` (nothing was submitted, so not applicable). 10 true, 6 false, 34 null.
 
 Changes from the v0.2 working file: `awaiting_email_confirmation` merged into `waiting_user_verification`; `not_listed_or_ambiguous` merged into `no_listing_ambiguous`; `email_confirmation_observed` is `null` wherever nothing was submitted; Radaris updated to `true` (email arrived about 3 hours later); fields `last_verified_at`, `broker_category`, `recommended_agent_action`, `umbrella_parent` added.
 
 ## Freshness cadence
 
-Every record has `last_verified_at` (2026-12-03 for the original v1.0 observations; PeekYou, BeenVerified, USPhoneBook, and Radaris were page-state or URL re-checked on 2026-12-06; 14 brokers were re-checked on 2026-12-14).
+Every record has `last_verified_at` (2026-12-03 for the original v1.0 observations; PeekYou, BeenVerified, USPhoneBook, and Radaris were page-state or URL re-checked on 2026-12-06; 14 brokers were re-checked on 2026-12-14; 33 brokers were checked in a residential browser pass on 2026-12-22).
 
 - Monthly full 50-broker sweep for the first 3 to 4 months.
 - Then: monthly sweep of the 20 to 25 most-requested brokers and a quarterly sweep of all 50. The top list is driven by anonymized lookup counts (`GET /v0.2/stats` aggregates only: broker domain, UTC day, coarse client class; no IPs, no raw User-Agents, no free-text queries).

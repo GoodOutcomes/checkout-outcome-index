@@ -48,10 +48,13 @@ eq(new Set(R.map((r) => r.broker)).size, 50, "broker names unique");
 assert(R.every((r) => JSON.stringify(Object.keys(r)) === JSON.stringify(FIELDS)), "every record has exactly the v1.0 fields in order");
 const RECHECKED_20261206 = new Set(["PeekYou", "BeenVerified", "USPhoneBook", "Radaris"]);
 const RECHECKED_20261214 = new Set(["PublicRecordsNow", "OfficialUSA", "IDTrue", "Oracle Data Cloud (BlueKai)", "FamilyTreeNow", "CyberBackgroundChecks", "ThatsThem", "ZabaSearch", "PeopleLooker", "NeighborWho", "VoterRecords", "Cocofinder", "PeopleByName", "ZoomInfo"]);
+const CHECKED_20261222 = new Set(["Spokeo", "TruePeopleSearch", "FastPeopleSearch", "Whitepages", "Intelius (PeopleConnect)", "MyLife", "PeopleFinders", "Nuwber", "ClustrMaps", "SearchPeopleFree", "SmartBackgroundChecks", "AdvancedBackgroundChecks", "411.com", "CheckPeople", "PrivateEye", "FastBackgroundCheck", "AnyWho", "SearchQuarry", "USA-People-Search", "PublicDataCheck", "Acxiom", "LexisNexis", "Epsilon", "Apollo.io", "RocketReach", "Lusha", "SignalHire", "Hunter.io", "LiveRamp", "Data Axle (Infogroup)", "Experian Marketing Services", "CoreLogic (Cotality)", "CyberBackgroundChecks"]);
 assert(R.every((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.last_verified_at)), "last_verified_at is YYYY-MM-DD");
-assert(R.filter((r) => RECHECKED_20261206.has(r.broker)).every((r) => r.last_verified_at === "2026-12-06"), "re-checked brokers last_verified_at 2026-12-06");
-assert(R.filter((r) => RECHECKED_20261214.has(r.broker)).every((r) => r.last_verified_at === "2026-12-14"), "cloud-egress re-read brokers last_verified_at 2026-12-14");
-assert(R.filter((r) => !RECHECKED_20261206.has(r.broker) && !RECHECKED_20261214.has(r.broker)).every((r) => r.last_verified_at === "2026-12-03"), "other brokers last_verified_at 2026-12-03");
+assert(CHECKED_20261222.size === 33, "33 brokers checked on 2026-12-22");
+assert(R.filter((r) => CHECKED_20261222.has(r.broker)).every((r) => r.last_verified_at === "2026-12-22"), "2026-12-22 residential pass brokers last_verified_at 2026-12-22");
+assert(R.filter((r) => !CHECKED_20261222.has(r.broker) && RECHECKED_20261214.has(r.broker)).every((r) => r.last_verified_at === "2026-12-14"), "cloud-egress re-read brokers last_verified_at 2026-12-14");
+assert(R.filter((r) => !CHECKED_20261222.has(r.broker) && !RECHECKED_20261214.has(r.broker) && RECHECKED_20261206.has(r.broker)).every((r) => r.last_verified_at === "2026-12-06"), "re-checked brokers last_verified_at 2026-12-06");
+assert(R.filter((r) => !CHECKED_20261222.has(r.broker) && !RECHECKED_20261206.has(r.broker) && !RECHECKED_20261214.has(r.broker)).every((r) => r.last_verified_at === "2026-12-03"), "other brokers last_verified_at 2026-12-03");
 assert(R.every((r) => E.outcome_code.includes(r.outcome_code)), "outcome_code in enum");
 assert(R.every((r) => E.recommended_agent_action.includes(r.recommended_agent_action)), "recommended_agent_action in enum");
 assert(R.every((r) => E.broker_category.includes(r.broker_category)), "broker_category in enum");
@@ -93,8 +96,8 @@ eq(S.outcome_counts, count("outcome_code"), "summary outcome_counts match record
 eq(S.recommended_agent_action_counts, count("recommended_agent_action"), "summary action counts match records");
 eq(S.broker_category_counts, count("broker_category"), "summary category counts match records");
 eq(S.email_confirmations_observed, R.filter((r) => r.email_confirmation_observed === true).length, "summary email_confirmations_observed");
-eq(S.agent_completable, { count: 15, pct: 30 }, "headline 30% agent-completable");
-eq(S.dead_or_broken, { count: 11, pct: 22 }, "headline 22% dead or broken");
+eq(S.agent_completable, { count: 16, pct: 32 }, "headline 32% agent-completable (after 2026-12-22 pass)");
+eq(S.dead_or_broken, { count: 10, pct: 20 }, "headline 20% dead or broken (after 2026-12-22 pass)");
 eq(Object.values(S.outcome_counts).reduce((a, b) => a + b, 0), 50, "outcome counts sum to 50");
 
 // ---- CSV parity ---------------------------------------------------------
@@ -148,8 +151,8 @@ const miss = checkBroker(index, "example.com", "2026-12-03");
 eq([miss.found, miss.message], [false, "not in index"], "unknown broker not found");
 assert("is_stale" in miss && "feedback_url" in miss && miss.safety_boundary, "miss has freshness, feedback and boundary");
 eq(checkBroker(index, "", "2026-12-03").found, false, "empty query not found");
-eq(checkBroker(index, "spokeo.com", "2027-03-04").is_stale, true, "stale lookup flagged");
-assert(/stale/.test(checkBroker(index, "spokeo.com", "2027-03-04").agent_guidance), "stale guidance says hand off");
+eq(checkBroker(index, "spokeo.com", "2027-03-23").is_stale, true, "stale lookup flagged");
+assert(/stale/.test(checkBroker(index, "spokeo.com", "2027-03-23").agent_guidance), "stale guidance says hand off");
 assert(R.every((r) => findBroker(index, r.domain).record === r), "every domain resolves to its own record");
 assert(R.every((r) => findBroker(index, r.broker).record === r), "every broker name resolves to its own record");
 const lst = listBrokers(index, { recommended_agent_action: "automate_form" }, "2026-12-03");
@@ -202,7 +205,7 @@ eq([callBP.found, callBP.recommended_agent_action], [true, "hand_off_to_user"], 
 const callL = await mcp({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "list_data_brokers", arguments: { recommended_agent_action: "skip_dead" } } });
 eq(JSON.parse(callL.result.content[0].text).count, 9, "mcp list_data_brokers skip_dead 9");
 const callC = await mcp({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "check_checkout", arguments: { domain: "walgreens.com" } } });
-eq(JSON.parse(callC.result.content[0].text).store.score, 4, "mcp check_checkout unaffected");
+eq(JSON.parse(callC.result.content[0].text).store.score, 3, "mcp check_checkout unaffected (walgreens rescored 2026-12-22)");
 eq((await mcp({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "nope", arguments: {} } })).error.code, -32601, "unknown tool still -32601");
 
 // anonymized counters: matched public domain only; free text never stored
@@ -217,11 +220,11 @@ assert(![...kv.store.keys()].some((k) => k.includes("free text")), "no free-text
 
 // llms parity + root text mentions
 eq(llmsText, readFileSync(join(root, "worker/llms.txt"), "utf8"), "root llms.txt and worker/llms.txt identical");
-assert(/data-brokers/.test(llmsText) && /check_data_broker/.test(llmsText) && /30%/.test(llmsText), "llms.txt documents the data-brokers vertical");
+assert(/data-brokers/.test(llmsText) && /check_data_broker/.test(llmsText) && /32%/.test(llmsText), "llms.txt documents the data-brokers vertical");
 const readme = readFileSync(join(root, "README.md"), "utf8");
 assert(/`checkout`/.test(readme) && /`data-brokers`/.test(readme), "root README lists both verticals");
 const dbReadme = readFileSync(join(root, "data-brokers/README.md"), "utf8");
-assert(/30%/.test(dbReadme) && /22%/.test(dbReadme) && /safety boundary/i.test(dbReadme) && /prompt_injection_observed/.test(dbReadme), "data-brokers README has headline, boundary, footnote");
+assert(/32%/.test(dbReadme) && /20%/.test(dbReadme) && /safety boundary/i.test(dbReadme) && /prompt_injection_observed/.test(dbReadme), "data-brokers README has headline, boundary, footnote");
 for (const a of E.recommended_agent_action) assert(readFileSync(join(root, "data-brokers/AGENT_USAGE.md"), "utf8").includes('"recommended_agent_action": "' + a + '"'), "AGENT_USAGE has a JSON example for " + a);
 
 // ---- CLI + stdio MCP ----------------------------------------------------

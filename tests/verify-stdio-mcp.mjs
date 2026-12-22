@@ -43,7 +43,7 @@ async function testWithSdkClient() {
   const check = await client.callTool({ name: "check_checkout", arguments: { domain: "walgreens.com" } });
   const checkPayload = JSON.parse(check.content[0].text);
   eq(checkPayload.found, true, "sdk check_checkout walgreens found");
-  eq(checkPayload.store.score, 4, "sdk check_checkout walgreens score 4");
+  eq(checkPayload.store.score, 3, "sdk check_checkout walgreens score 3 (rescored 2026-12-22)");
   eq(checkPayload.freshness_status, "fresh", "sdk check_checkout freshness fresh on 2026-11-30");
   assert("reverify_after" in checkPayload && "stale_after" in checkPayload, "sdk check_checkout has freshness fields");
 
@@ -150,7 +150,7 @@ async function testRawStdio() {
     const called = await nextMessage();
     const payload = JSON.parse(called.result.content[0].text);
     eq(payload.found, true, "raw tools/call check_checkout walgreens found");
-    eq(payload.store.score, 4, "raw tools/call walgreens score 4");
+    eq(payload.store.score, 3, "raw tools/call walgreens score 3 (rescored 2026-12-22)");
   } finally {
     child.kill();
   }
